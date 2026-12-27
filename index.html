@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Мозаика v4 — Горный пейзаж</title>
+<style>
+:root {
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  --bg: #E3E8EC;
+  --surface: #F7F9FA;
+  --ink: #17232D;
+  --muted: #586773;
+  --grout: #C3CCD4;
+  --grout-strong: #6F7E8B;
+  --tile: #1E4F8F;
+  --tile-edge: #17406F;
+  --accent: #E2A21B;
+  --accent-ink: #3A2A00;
+  --cross: #8693A0;
+  --cross-auto: #B4BEC7;
+  --band: rgba(226, 162, 27, .2);
+  --done: #9AA6B1;
+  --btn: #FFFFFF;
+  --btn-edge: #B9C3CC;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111920;
+    --surface: #1A252E;
+    --ink: #E7EDF1;
+    --muted: #9BA9B5;
+    --grout: #2D3B47;
+    --grout-strong: #627382;
+    --tile: #6FA8EE;
+    --tile-edge: #4C86CE;
+    --accent: #F0B840;
+    --accent-ink: #2B1F00;
+    --cross: #7A8996;
+    --cross-auto: #4A5A67;
+    --band: rgba(240, 184, 64, .16);
+    --done: #5C6B78;
+    --btn: #22303B;
+    --btn-edge: #3B4B58;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111920;
+  --surface: #1A252E;
+  --ink: #E7EDF1;
+  --muted: #9BA9B5;
+  --grout: #2D3B47;
+  --grout-strong: #627382;
+  --tile: #6FA8EE;
+  --tile-edge: #4C86CE;
+  --accent: #F0B840;
+  --accent-ink: #2B1F00;
+  --cross: #7A8996;
+  --cross-auto: #4A5A67;
+  --band: rgba(240, 184, 64, .16);
+  --done: #5C6B78;
+  --btn: #22303B;
+  --btn-edge: #3B4B58;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: inherit; }
+html { height: 100%; scroll-padding-top: env(safe-area-inset-top, 0px); }
+body {
+  height: 100%;
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.35;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+button { font: inherit; color: inherit; touch-action: manipulation; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px 6px;
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+}
+.top h1 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin: 0;
+  margin-right: auto;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.sizes { display: flex; border: 1px solid var(--btn-edge); border-radius: 10px; overflow: hidden; background: var(--btn); min-width: 0; }
+.sizes button {
+  border: 0;
+  background: transparent;
+  padding: 6px 10px;
+  min-height: 40px;
+  font-size: .92rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.sizes button + button { border-left: 1px solid var(--btn-edge); }
+.sizes button[aria-pressed="true"] { background: var(--tile); color: #fff; }
+.help-btn {
+  border: 1px solid var(--btn-edge);
+  background: var(--btn);
+  border-radius: 10px;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 6px 10px;
+  font-size: .92rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+#panelBtn.ready {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.area {
+  flex: 1;
+  min-height: 120px;
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 4px 8px;
+  display: grid;
+  place-items: center;
+  align-items: start;
+}
+.board {
+  display: grid;
+  grid-template-columns: var(--rw) 1fr;
+  grid-template-rows: var(--ch) 1fr;
+  background: var(--surface);
+  border-radius: 8px;
+  box-shadow: 0 1px 0 var(--grout), 0 6px 18px rgba(20, 35, 50, .12);
+  overflow: hidden;
+  transition: none;
+}
+.colwin, .rowwin, .gridwin { overflow: hidden; position: relative; }
+.gridwin { touch-action: none; cursor: crosshair; }
+.colstrip { display: flex; padding-left: 2px; height: var(--ch); will-change: transform; transform-origin: 0 0; }
+.rowstrip { padding-top: 2px; width: var(--rw); will-change: transform; transform-origin: 0 0; }
+.cc {
+  flex: none;
+  width: var(--cell);
+  height: var(--ch);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding-top: 16px;
+  padding-bottom: 3px;
+  border-right: 1px solid transparent;
+  position: relative;
+}
+.rc {
+  height: var(--cell);
+  width: var(--rw);
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding-left: 24px;
+  padding-right: 4px;
+  border-bottom: 1px solid transparent;
+  position: relative;
+}
+.cc.sep { border-right: 2px solid var(--grout); }
+.rc.sep { border-bottom: 2px solid var(--grout); }
+.cc span, .rc span {
+  font-weight: 600;
+  font-size: calc(var(--unit) * .8);
+  line-height: var(--unit);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.cc span { height: var(--unit); }
+.rc span { min-width: var(--unit); }
+.cc.done span, .rc.done span { color: var(--done); font-weight: 500; }
+.cc.hl, .rc.hl { background: var(--band); }
+.cc[data-n]::before {
+  content: attr(data-n);
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 16px;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 9px;
+  line-height: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+.rc[data-n]::before {
+  content: attr(data-n);
+  position: absolute;
+  left: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  min-width: 18px;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 9px;
+  line-height: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+.cc span.dn, .rc span.dn { text-decoration: line-through; text-decoration-thickness: 2px; opacity: .5; }
+
+.grid {
+  display: grid;
+  position: relative;
+  border-top: 2px solid var(--grout-strong);
+  border-left: 2px solid var(--grout-strong);
+  will-change: transform;
+  transform-origin: 0 0;
+}
+.c {
+  width: var(--cell);
+  height: var(--cell);
+  position: relative;
+  border-right: 1px solid var(--grout);
+  border-bottom: 1px solid var(--grout);
+}
+.c.br { border-right: 2px solid var(--grout-strong); }
+.c.bb { border-bottom: 2px solid var(--grout-strong); }
+.c.f::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: 16%;
+  background: var(--tile);
+  box-shadow: inset 0 0 0 1px var(--tile-edge), inset 0 2px 0 rgba(255, 255, 255, .22);
+}
+.c.x::after, .c.a::after {
+  content: "";
+  position: absolute;
+  inset: 24%;
+  background:
+    linear-gradient(45deg, transparent 43%, var(--cross) 43% 57%, transparent 57%),
+    linear-gradient(-45deg, transparent 43%, var(--cross) 43% 57%, transparent 57%);
+}
+.c.a::after {
+  background:
+    linear-gradient(45deg, transparent 44%, var(--cross-auto) 44% 56%, transparent 56%),
+    linear-gradient(-45deg, transparent 44%, var(--cross-auto) 44% 56%, transparent 56%);
+}
+.grid.rev .c { background: var(--pic-bg); transition: background-color .5s ease var(--d, 0ms); }
+.grid.rev .c::after { transition: background-color .5s ease var(--d, 0ms), box-shadow .5s ease var(--d, 0ms); }
+.grid.rev .c.f::after { background: var(--col); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .18), inset 0 2px 0 rgba(255, 255, 255, .28); }
+.grid.rev .c.x::after, .grid.rev .c.a::after { display: none; }
+.band { position: absolute; background: var(--band); pointer-events: none; display: none; }
+.band.on { display: block; }
+
+.status {
+  margin: 0 auto;
+  padding: 6px 12px 2px;
+  width: 100%;
+  max-width: 780px;
+  min-height: 2.8em;
+  color: var(--muted);
+  font-size: .9rem;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.status strong { color: var(--ink); font-weight: 700; }
+.status button {
+  border: 0;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+  border-radius: 10px;
+  padding: 8px 12px;
+  min-height: 40px;
+  cursor: pointer;
+}
+.status button.sec {
+  background: var(--btn);
+  color: var(--ink);
+  border: 1px solid var(--btn-edge);
+}
+
+.tools {
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 6px 10px 12px;
+  display: grid;
+  gap: 8px;
+}
+.mode { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.mode button {
+  min-height: 54px;
+  border-radius: 14px;
+  border: 2px solid var(--btn-edge);
+  background: var(--btn);
+  font-size: .95rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 4px;
+  cursor: pointer;
+}
+.mode button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
+.ico { width: 22px; height: 22px; flex: none; position: relative; border: 1px solid var(--grout-strong); border-radius: 4px; }
+.ico.fill { background: var(--tile); border-color: var(--tile-edge); }
+.ico.cross::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  background:
+    linear-gradient(45deg, transparent 42%, var(--cross) 42% 58%, transparent 58%),
+    linear-gradient(-45deg, transparent 42%, var(--cross) 42% 58%, transparent 58%);
+}
+.ico.hand { border: 0; font-size: 20px; line-height: 22px; text-align: center; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: center; }
+.row button, .row label {
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--btn-edge);
+  background: var(--btn);
+  font-size: .92rem;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.row button:disabled { opacity: .45; cursor: default; }
+.row .zoom { min-width: 44px; justify-content: center; font-size: 1.25rem; font-weight: 700; padding: 4px 10px; }
+.row input { width: 20px; height: 20px; accent-color: var(--tile); margin: 0; }
+
+dialog {
+  border: 0;
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--ink);
+  max-width: min(92vw, 480px);
+  padding: 20px 22px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .35);
+  -webkit-user-select: text;
+  user-select: text;
+}
+dialog::backdrop { background: rgba(10, 20, 30, .6); }
+dialog h2 { margin: 0 0 10px; font-size: 1.2rem; }
+dialog p { margin: 0 0 10px; }
+dialog button {
+  margin-top: 6px;
+  border: 0;
+  background: var(--tile);
+  color: #fff;
+  font-weight: 600;
+  border-radius: 10px;
+  padding: 10px 18px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.mhead { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; padding: 14px 0 8px; background: var(--surface); }
+dialog .mhead h2 { margin: 0; }
+dialog .mx {
+  margin: 0;
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+  font-size: 1.6rem;
+  line-height: 1;
+  border-radius: 50%;
+  background: var(--btn);
+  color: var(--ink);
+  border: 1px solid var(--btn-edge);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.dfoot { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-top: 12px; }
+.dfoot button { margin-top: 0; }
+dialog button.ghost {
+  background: var(--btn);
+  color: var(--ink);
+  border: 1px solid var(--btn-edge);
+}
+
+.touch-only { display: none; }
+@media (hover: none), (pointer: coarse) {
+  .touch-only { display: inline; }
+  .mouse-only { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .grid.rev .c, .grid.rev .c::after, .panel-art button.just-opened { transition: none; animation: none; }
+}
+@media (max-height: 620px) {
+  .mode button { min-height: 48px; }
+  .top { padding-top: 6px; }
+  .top, .status, .tools { flex-shrink: 0; }
+  .tools { padding: 3px 8px 6px; gap: 4px; }
+  .tools .row { gap: 4px; }
+  .tools .row button, .tools .row label { min-height: 36px; padding: 4px 8px; }
+  .status { min-height: 1.5em; padding: 2px 8px; }
+}
+.corner { display: flex; align-items: center; justify-content: center; }
+.mini { position: relative; border: 1px solid var(--grout-strong); border-radius: 3px; background: var(--surface); opacity: 0; transition: opacity .15s; }
+.mini.on { opacity: 1; }
+.mini i { position: absolute; box-sizing: border-box; border: 2px solid var(--accent); border-radius: 2px; background: var(--band); }
+#lvBtn { max-width: 42vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#menu, #panel { width: min(92vw, 500px); max-height: 86vh; overflow: auto; padding-top: 0; }
+#menu .mleg { font-size: .8rem; color: var(--muted); margin: 0 0 2px; }
+#menu .dots { font-size: .68rem; letter-spacing: 1px; color: var(--tile); }
+#menu h3 { margin: 14px 0 6px; font-size: 1rem; }
+.lvgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 8px; }
+#menu .lv { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 0; padding: 8px 4px; min-height: 0; border: 1px solid var(--btn-edge); background: var(--btn); color: var(--ink); font-weight: 500; font-size: .78rem; }
+#menu .lv.cur { outline: 2px solid var(--tile); }
+#menu .lv canvas { image-rendering: pixelated; max-width: 100%; border-radius: 4px; }
+.lv-stub {
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  background: var(--bg);
+  border: 1px dashed var(--grout-strong);
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1rem;
+}
+.lens { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 8px); width: 126px; height: 126px; border: 3px solid var(--accent); border-radius: 12px; background: var(--surface); box-shadow: 0 6px 18px rgba(0, 0, 0, .3); pointer-events: none; display: none; z-index: 20; }
+
+/* Единая картина: девять окон одной иллюстрации, без швов */
+.panel-art {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  width: min(78vw, 380px);
+  aspect-ratio: 1;
+  margin: 10px auto 12px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--bg);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .18);
+  transition: box-shadow .4s ease, transform .4s ease;
+}
+.panel-art.complete {
+  box-shadow: 0 0 0 3px var(--accent), 0 10px 28px rgba(0, 0, 0, .35);
+}
+#panel .panel-art button {
+  position: relative;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  margin: 0;
+  min-width: 0;
+  min-height: 0;
+  background-color: var(--bg);
+  background-repeat: no-repeat;
+  background-size: 300% 300%;
+  cursor: pointer;
+}
+#panel .panel-art button.locked {
+  background: var(--btn);
+  box-shadow: inset 0 0 0 1px var(--grout);
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 1.15rem;
+}
+#panel .panel-art button.just-opened {
+  z-index: 2;
+  animation: popTile .65s ease;
+  box-shadow: inset 0 0 0 3px var(--accent);
+}
+@keyframes popTile {
+  0% { transform: scale(.86); filter: brightness(1.35); }
+  60% { transform: scale(1.03); filter: brightness(1.1); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+#panel .panel-art button:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; z-index: 3; }
+#panelProgress { text-align: center; font-weight: 600; margin: 4px 0 8px; }
+#panelBanner {
+  display: none;
+  text-align: center;
+  padding: 8px 12px;
+  margin: 4px 0 10px;
+  border-radius: 10px;
+  background: var(--band);
+  border: 1px solid var(--accent);
+  color: var(--ink);
+  font-weight: 700;
+}
+#panelBanner.on { display: block; }
+#panelHint { font-size: .9rem; color: var(--muted); text-align: center; }
+
+@media (max-width: 420px) {
+  .top { gap: 5px; padding: 8px 8px 4px; }
+  .top h1 { font-size: .98rem; }
+  .help-btn, .sizes button { padding: 6px 8px; font-size: .86rem; min-height: 36px; min-width: 36px; }
+}
+
+/* Landscape phone — поле на всю высоту слева, статус и инструменты в правой колонке */
+@media (orientation: landscape) and (max-height: 600px) {
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(216px, 34vw, 300px);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    height: 100%;
+    overflow: hidden;
+  }
+  .top {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    max-width: none;
+    padding: 4px 10px;
+    gap: 6px;
+  }
+  .top h1 { font-size: .95rem; }
+  .sizes button, .help-btn { min-height: 32px; padding: 3px 8px; font-size: .84rem; }
+  .help-btn { min-width: 32px; }
+  .area {
+    grid-column: 1;
+    grid-row: 2 / 4;
+    max-width: none;
+    min-width: 0;
+    min-height: 0;
+    padding: 4px 8px 6px;
+    align-items: center;
+    overflow: hidden;
+  }
+  .status {
+    grid-column: 2;
+    grid-row: 2;
+    max-width: none;
+    min-height: 0;
+    margin: 0;
+    padding: 4px 8px 4px 4px;
+    font-size: .78rem;
+    gap: 6px;
+    justify-content: center;
+  }
+  .status button {
+    min-height: 32px;
+    padding: 4px 10px;
+    font-size: .8rem;
+    border-radius: 8px;
+  }
+  .tools {
+    grid-column: 2;
+    grid-row: 3;
+    max-width: none;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 2px 8px 6px 4px;
+    gap: 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    overflow-y: auto;
+  }
+  .mode {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+  }
+  .mode button:last-child { grid-column: 1 / -1; }
+  .mode button, .tools .row button, .tools .row label {
+    min-height: 32px;
+    padding: 4px 6px;
+    font-size: .8rem;
+    border-radius: 8px;
+    gap: 5px;
+    line-height: 1.15;
+    justify-content: center;
+  }
+  .tools .ico { width: 16px; height: 16px; }
+  .tools .ico.hand { font-size: 15px; line-height: 16px; }
+  .tools .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .tools .row #undoBtn { flex: 1 1 110px; }
+  .tools .row .zoom { flex: 0 0 36px; min-width: 36px; font-size: 1.05rem; padding: 2px 4px; }
+  .tools .row label { flex: 1 1 110px; }
+  .tools .row #resetBtn { flex: 1 1 100px; }
+  .tools .row input { width: 15px; height: 15px; }
+
+  /* Окно «Картина» в горизонтальной ориентации: полотно слева, текст и кнопки справа */
+  #panel[open] {
+    width: min(92vw, 620px);
+    max-height: 92vh;
+    padding: 0 16px 12px;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 16px;
+    align-items: center;
+  }
+  #panel .mhead { grid-column: 1 / -1; padding: 8px 0 6px; }
+  #panel .panel-art {
+    grid-column: 1;
+    grid-row: 2 / 6;
+    width: min(62vh, 210px);
+    margin: 0;
+  }
+  #panel #panelBanner, #panel #panelProgress, #panel #panelHint, #panel .dfoot {
+    grid-column: 2;
+    text-align: left;
+    margin: 4px 0;
+  }
+  #panel #panelHint { font-size: .82rem; }
+  #panel .dfoot { justify-content: flex-start; margin-top: 8px; }
+  #panel .dfoot button { min-height: 36px; padding: 6px 12px; font-size: .86rem; }
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>Мозаика</h1>
+  <button class="help-btn" id="panelBtn" type="button">Картина</button>
+  <div class="sizes" id="sizes"><button type="button" id="lvBtn">Уровни</button></div>
+  <button class="help-btn" id="helpBtn" type="button" aria-label="Как играть">?</button>
+</header>
+
+<main class="area" id="area">
+  <div class="board" id="board">
+    <div class="corner"><div class="mini" id="mini"><i id="miniV"></i></div></div>
+    <div class="colwin"><div class="colstrip" id="colstrip"></div></div>
+    <div class="rowwin"><div class="rowstrip" id="rowstrip"></div></div>
+    <div class="gridwin" id="gridwin">
+      <div class="grid" id="grid"></div>
+    </div>
+  </div>
+</main>
+
+<div class="status" id="status" aria-live="polite"></div>
+
+<footer class="tools">
+  <div class="mode" role="group" aria-label="Что ставит палец">
+    <button type="button" id="mFill" aria-pressed="true"><span class="ico fill"></span>Закрасить</button>
+    <button type="button" id="mCross" aria-pressed="false"><span class="ico cross"></span>Крестик</button>
+    <button type="button" id="mPan" aria-pressed="false"><span class="ico hand">✋</span>Двигать</button>
+  </div>
+  <div class="row">
+    <button type="button" id="undoBtn">Отменить ход</button>
+    <button type="button" class="zoom" id="zoomOut" aria-label="Мельче">−</button>
+    <button type="button" class="zoom" id="zoomIn" aria-label="Крупнее">+</button>
+    <label><input type="checkbox" id="autoChk" checked>Автокрестики</label>
+    <button type="button" id="resetBtn">Начать заново</button>
+  </div>
+</footer>
+
+<canvas id="lens" class="lens" width="126" height="126"></canvas>
+
+<dialog id="menu">
+  <div class="mhead">
+    <h2>Уровни</h2>
+    <form method="dialog"><button class="mx" aria-label="Закрыть">×</button></form>
+  </div>
+  <div class="mleg">● лёгкий · ●● средний · ●●● сложный</div>
+  <div id="menuBody"></div>
+  <div class="dfoot">
+    <form method="dialog"><button>Закрыть</button></form>
+  </div>
+</dialog>
+
+<dialog id="panel">
+  <div class="mhead">
+    <h2>Горный пейзаж</h2>
+    <form method="dialog"><button class="mx" aria-label="Закрыть">×</button></form>
+  </div>
+  <div id="panelBanner">Картина «Горный пейзаж» собрана целиком!</div>
+  <p id="panelProgress" aria-live="polite"></p>
+  <div id="panelArt" class="panel-art" aria-label="Общая картина из девяти фрагментов"></div>
+  <p id="panelHint">Нажмите на любой фрагмент, чтобы открыть его уровень.</p>
+  <div class="dfoot">
+    <button type="button" id="resetPanelBtn" class="ghost">Сбросить картину</button>
+    <form method="dialog"><button>Закрыть</button></form>
+  </div>
+</dialog>
+
+<dialog id="help">
+  <div class="mhead">
+    <h2>Как играть</h2>
+    <form method="dialog"><button class="mx" aria-label="Закрыть">×</button></form>
+  </div>
+  <p>Каждый решённый уровень открывает часть горного пейзажа. Общую картину можно посмотреть кнопкой «Картина».</p>
+  <p>Цифры слева и сверху показывают, сколько клеток подряд закрашено в этом ряду или столбце. Между группами есть хотя бы одна пустая клетка.</p>
+  <p>Крестиком отмечают клетки, которые точно пустые. Когда все ряды и столбцы сойдутся с цифрами, откроется цветная мозаика.</p>
+  <p class="mouse-only">Левая кнопка мыши закрашивает, правая ставит крестик. Чтобы отметить несколько клеток, ведите мышь с зажатой кнопкой. Колесо меняет размер поля; чтобы его двигать, нажмите «Двигать» и тяните мышью.</p>
+  <p class="touch-only">Один палец рисует: ведите им вдоль ряда или столбца. Поле увеличивают кнопка «+» или два пальца. Чтобы двигать увеличенное поле, нажмите «Двигать» и тяните пальцем (или двигайте двумя пальцами). Маленький квадрат в левом верхнем углу показывает, какую часть поля вы видите.</p>
+  <form method="dialog"><button>Понятно</button></form>
+</dialog>
+
+<script>
+(function () {
+  "use strict";
+
+  var COLORS = {"a": "#F7D35C", "b": "#F4F4E9", "c": "#71899B", "d": "#DCE7EA", "e": "#42697C", "f": "#285C43", "g": "#438357", "h": "#397EAA", "i": "#76B7D1", "j": "#264F43", "k": "#B78A59"};
+  // Картина 30×30: девять фрагментов по 10×10 клеток.
+  var PUZZLES = [
+    {"id": "mountain-v3-1", "size": "10×10", "name": "Горы · 1", "bg": "#B9DFF1", "rows": ["..........", "..........", "....aa....", "...aaaa...", "..aaaaaa..", "..aaaaaa..", "...aaaa...", "....aa....", "..........", "........d."], "d": 0},
+    {"id": "mountain-v3-2", "size": "10×10", "name": "Горы · 2", "bg": "#B9DFF1", "rows": ["..........", "..........", "..........", "..bbb.....", "bbbbbbb...", "bbbbbbbb..", "..........", "......d...", ".....ddd..", "....ddddd."], "d": 0},
+    {"id": "mountain-v3-3", "size": "10×10", "name": "Горы · 3", "bg": "#B9DFF1", "rows": ["..........", "..........", "..........", "..........", "..........", "....bbb...", "..bbbbbbb.", "..bbbbbbbb", ".....d....", "....ddd..."], "d": 0},
+    {"id": "mountain-v3-4", "size": "10×10", "name": "Горы · 4", "bg": "#71899B", "rows": [".......ddd", "......dddd", "......dd.d", "......d.e.", ".......eee", "f......eee", "f..f...eee", "fg.f...eee", "fgffg.feee", "fgffg.feee"], "d": 1},
+    {"id": "mountain-v3-5", "size": "10×10", "name": "Горы · 5", "bg": "#71899B", "rows": ["....dd.dd.", "d...d.e.d.", "d....ee...", "d...eee...", "....eee...", "....eee...", "....eee...", "....eee...", "....eee...", "....eee..."], "d": 1},
+    {"id": "mountain-v3-6", "size": "10×10", "name": "Горы · 6", "bg": "#71899B", "rows": ["...ddddd..", "...dd.dd..", "...d...d..", "..........", "...e.....f", "..ee..f.ef", ".eee..f.ff", ".eef.ffgff", ".eef.fffff", ".effffffff"], "d": 1},
+    {"id": "mountain-v3-7", "size": "10×10", "name": "Горы · 7", "bg": "#397EAA", "rows": ["ffffgffgfg", "ffffgffgfg", "fffffffggg", "fffffffgg.", "gffgfiiiii", "ffgf......", "fgf.......", "gfiiiiiiii", "f.........", ".......iii"], "d": 2},
+    {"id": "mountain-v3-8", "size": "10×10", "name": "Горы · 8", "bg": "#397EAA", "rows": ["cgfggefggg", "ggfgggfggg", "ggfgggfggg", "..........", "iiiiiiiiii", "iiiiiii...", "..........", "iiiiiiiiii", "..........", "iiii......"], "d": 1},
+    {"id": "mountain-v3-9", "size": "10×10", "name": "Горы · 9", "bg": "#397EAA", "rows": ["cgffffffff", "ffffffffff", "ffffffffff", "ffffffffff", "iiiigffgff", ".....fgffg", "......ffgf", "iiiiiiigff", "........fg", ".........f"], "d": 1}
+  ];
+
+  var EDGE = 2;
+  var SAVE_PREFIX = "mozaika-v4-gem:";
+  var $ = function (id) { return document.getElementById(id); };
+  var area = $("area"), board = $("board"), gridwin = $("gridwin"), grid = $("grid");
+  var colstrip = $("colstrip"), rowstrip = $("rowstrip"), statusEl = $("status");
+  var mFill = $("mFill"), mCross = $("mCross"), undoBtn = $("undoBtn");
+  var zoomIn = $("zoomIn"), zoomOut = $("zoomOut"), autoChk = $("autoChk"), resetBtn = $("resetBtn");
+  var mPan = $("mPan"), mini = $("mini"), miniV = $("miniV"), panelBtn = $("panelBtn");
+  var bandR = -1, bandC = -1, shown = [], winRect = null, live = 1, pan = null;
+
+  var P, N, sol, rowCl, colCl, cells, cellEls, rcEls, ccEls, baseCls;
+  var undo = [], mode = "fill", solved = false, pIndex = 0;
+  var baseCell = 24, zoom = 1, maxZoom = 1, cell = 24, tx = 0, ty = 0, visW = 0, visH = 0;
+  var rowBand, colBand;
+  var pointers = new Map(), stroke = null, pinch = null, waitAllUp = false;
+  var resetArmed = 0, panelResetArmed = 0, justOpenedIndex = -1, panelAutoTimer = null;
+
+  function store(key, val) {
+    try {
+      if (val === undefined) return localStorage.getItem(SAVE_PREFIX + key);
+      if (val === null) localStorage.removeItem(SAVE_PREFIX + key);
+      else localStorage.setItem(SAVE_PREFIX + key, val);
+    } catch (e) { /* хранилище недоступно: играем без сохранения */ }
+    return null;
+  }
+
+  function isDone(p) { return store("done_" + p.id) === "1"; }
+  function doneCount() {
+    var c = 0;
+    for (var i = 0; i < PUZZLES.length; i++) if (isDone(PUZZLES[i])) c++;
+    return c;
+  }
+  function updatePanelBtn() {
+    var c = doneCount();
+    panelBtn.textContent = "Картина " + c + "/" + PUZZLES.length;
+    panelBtn.classList.toggle("ready", c === PUZZLES.length);
+  }
+
+  function lineClue(get, n) {
+    var out = [], run = 0;
+    for (var i = 0; i < n; i++) {
+      if (get(i)) run++;
+      else if (run) { out.push(run); run = 0; }
+    }
+    if (run) out.push(run);
+    return out.length ? out : [0];
+  }
+  function same(a, b) {
+    if (a.length !== b.length) return false;
+    for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+    return true;
+  }
+  function norm(v) { return v === 3 ? 0 : v; }
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+  /* ---------- загрузка головоломки ---------- */
+  function load(index) {
+    clearTimeout(panelAutoTimer);
+    pIndex = index;
+    P = PUZZLES[index];
+    N = P.rows.length;
+    sol = P.rows.map(function (r) { return r.split(""); });
+    rowCl = sol.map(function (r) { return lineClue(function (i) { return r[i] !== "."; }, N); });
+    colCl = [];
+    for (var c = 0; c < N; c++) {
+      colCl.push(lineClue((function (c) { return function (i) { return sol[i][c] !== "."; }; })(c), N));
+    }
+    cells = new Uint8Array(N * N);
+    var saved = store(P.id);
+    if (saved && saved.length === N * N) {
+      for (var i = 0; i < saved.length; i++) cells[i] = saved.charCodeAt(i) - 48 & 3;
+    }
+    undo = [];
+    solved = false;
+    zoom = 1; tx = 0; ty = 0;
+    store("last", String(index));
+    build();
+    layout();
+    refresh(false);
+    $("lvBtn").textContent = P.name;
+    updatePanelBtn();
+  }
+
+  function build() {
+    grid.className = "grid";
+    grid.style.gridTemplateColumns = "repeat(" + N + ", var(--cell))";
+    grid.style.setProperty("--pic-bg", P.bg);
+    grid.textContent = "";
+    colstrip.textContent = "";
+    rowstrip.textContent = "";
+    cellEls = []; rcEls = []; ccEls = []; baseCls = []; shown = []; bandR = -1; bandC = -1;
+    var frag = document.createDocumentFragment();
+    for (var r = 0; r < N; r++) {
+      for (var c = 0; c < N; c++) {
+        var el = document.createElement("div");
+        var cls = "c";
+        if ((c + 1) % 5 === 0 && c < N - 1) cls += " br";
+        if ((r + 1) % 5 === 0 && r < N - 1) cls += " bb";
+        baseCls.push(cls); shown.push(cls);
+        el.className = cls;
+        var ch = sol[r][c];
+        if (ch !== ".") el.style.setProperty("--col", P.pal ? P.pal[ch.charCodeAt(0) - 97] : COLORS[ch]);
+        el.style.setProperty("--d", (r + c) * 28 + "ms");
+        cellEls.push(el);
+        frag.appendChild(el);
+      }
+    }
+    grid.appendChild(frag);
+    rowBand = document.createElement("div"); rowBand.className = "band";
+    colBand = document.createElement("div"); colBand.className = "band";
+    grid.appendChild(rowBand); grid.appendChild(colBand);
+
+    for (var c2 = 0; c2 < N; c2++) {
+      var cc = document.createElement("div");
+      cc.className = "cc" + ((c2 + 1) % 5 === 0 && c2 < N - 1 ? " sep" : "");
+      if ((c2 + 1) % 5 === 0) cc.setAttribute("data-n", c2 + 1);
+      colCl[c2].forEach(function (n) { var s = document.createElement("span"); s.textContent = n; cc.appendChild(s); });
+      ccEls.push(cc); colstrip.appendChild(cc);
+    }
+    for (var r2 = 0; r2 < N; r2++) {
+      var rc = document.createElement("div");
+      rc.className = "rc" + ((r2 + 1) % 5 === 0 && r2 < N - 1 ? " sep" : "");
+      if ((r2 + 1) % 5 === 0) rc.setAttribute("data-n", r2 + 1);
+      rowCl[r2].forEach(function (n) { var s = document.createElement("span"); s.textContent = n; rc.appendChild(s); });
+      rcEls.push(rc); rowstrip.appendChild(rc);
+    }
+  }
+
+  /* ---------- размеры, масштаб и сдвиг ---------- */
+  function dims(cellPx) {
+    var maxR = 0, maxC = 0, i;
+    for (i = 0; i < N; i++) { maxR = Math.max(maxR, rowCl[i].length); maxC = Math.max(maxC, colCl[i].length); }
+    var compact = window.matchMedia("(orientation: landscape) and (max-height: 600px)").matches;
+    var unit = compact ? clamp(Math.round(cellPx * 0.62), 11, 18) : clamp(Math.round(cellPx * 0.62), 14, 24);
+    // Резервируем место под жёлтые метки 5/10/15/20 слева (28-32px) и сверху (20-22px),
+    // чтобы они никогда не перекрывали цифры подсказок.
+    return compact
+      ? { unit: unit, rw: maxR * unit + 28, ch: maxC * unit + 20 }
+      : { unit: unit, rw: maxR * unit + 32, ch: maxC * unit + 22 };
+  }
+  function layout() {
+    var W = Math.max(1, area.clientWidth - 16), H = Math.max(1, area.clientHeight - 8);
+    var c = 24, d;
+    for (var i = 0; i < 3; i++) {
+      d = dims(c);
+      c = Math.floor(Math.min((W - d.rw - EDGE) / N, (H - d.ch - EDGE) / N));
+      c = clamp(c, 10, 52);
+    }
+    baseCell = c;
+    maxZoom = clamp(46 / baseCell, 1, 4);
+    if (maxZoom < 1.15) maxZoom = 1;
+    zoom = clamp(zoom, 1, maxZoom);
+    apply();
+  }
+  function apply() {
+    var W = Math.max(1, area.clientWidth - 16), H = Math.max(1, area.clientHeight - 8);
+    bands(null, null);
+    winRect = null;
+    cell = Math.round(baseCell * zoom);
+    var d = dims(baseCell);
+    var content = N * cell + EDGE;
+    visW = Math.max(1, Math.min(W - d.rw, content));
+    visH = Math.max(1, Math.min(H - d.ch, content));
+    colstrip.style.removeProperty("--cell");
+    rowstrip.style.removeProperty("--cell");
+    board.style.setProperty("--cell", cell + "px");
+    board.style.setProperty("--unit", d.unit + "px");
+    board.style.setProperty("--rw", d.rw + "px");
+    board.style.setProperty("--ch", d.ch + "px");
+    board.style.width = d.rw + visW + "px";
+    board.style.height = d.ch + visH + "px";
+    grid.style.width = content + "px";
+    var ms = Math.max(16, Math.min(d.rw, d.ch) - 12);
+    mini.style.width = ms + "px"; mini.style.height = ms + "px";
+    place();
+    zoomIn.disabled = zoom >= maxZoom - 0.001;
+    zoomOut.disabled = zoom <= 1.001;
+  }
+  function place() {
+    var content = N * cell + EDGE;
+    tx = clamp(tx, Math.min(0, visW - content), 0);
+    ty = clamp(ty, Math.min(0, visH - content), 0);
+    grid.style.transform = "translate(" + tx + "px," + ty + "px)";
+    colstrip.style.transform = "translateX(" + tx + "px)";
+    rowstrip.style.transform = "translateY(" + ty + "px)";
+    var zoomed = content > visW + 1 || content > visH + 1;
+    mini.classList.toggle("on", zoomed);
+    if (zoomed) {
+      miniV.style.left = (-tx / content * 100) + "%";
+      miniV.style.top = (-ty / content * 100) + "%";
+      miniV.style.width = (visW / content * 100) + "%";
+      miniV.style.height = (visH / content * 100) + "%";
+    }
+  }
+  function setZoom(z, ax, ay) {
+    z = clamp(z, 1, maxZoom);
+    var oldCell = cell;
+    if (ax === undefined) { ax = visW / 2; ay = visH / 2; }
+    var ux = (ax - tx) / oldCell, uy = (ay - ty) / oldCell;
+    zoom = z;
+    var newCell = Math.round(baseCell * zoom);
+    tx = ax - ux * newCell;
+    ty = ay - uy * newCell;
+    apply();
+  }
+
+  /* ---------- отрисовка состояния ---------- */
+  function paint(i) {
+    var v = cells[i];
+    var cls = baseCls[i] + (v === 1 ? " f" : v === 2 ? " x" : v === 3 ? " a" : "");
+    if (shown[i] !== cls) { shown[i] = cls; cellEls[i].className = cls; }
+  }
+  function markNums(el, clue, get, lineDone) {
+    var n = N, k = clue.length, done = [], i, j, ci, v, q;
+    for (q = 0; q < k; q++) done.push(lineDone);
+    if (!lineDone && !(k === 1 && clue[0] === 0)) {
+      i = 0; ci = 0;
+      while (i < n && ci < k) {
+        v = get(i);
+        if (v === 0) break;
+        if (v === 1) {
+          j = i; while (j < n && get(j) === 1) j++;
+          if ((j === n || get(j) !== 0) && j - i === clue[ci]) { done[ci] = true; ci++; i = j; } else break;
+        } else i++;
+      }
+      i = n - 1; ci = k - 1;
+      while (i >= 0 && ci >= 0) {
+        v = get(i);
+        if (v === 0) break;
+        if (v === 1) {
+          j = i; while (j >= 0 && get(j) === 1) j--;
+          if ((j < 0 || get(j) !== 0) && i - j === clue[ci]) { done[ci] = true; ci--; i = j; } else break;
+        } else i--;
+      }
+    }
+    var sp = el.children;
+    for (q = 0; q < k; q++) sp[q].classList.toggle("dn", done[q]);
+  }
+  function refresh(fromMove) {
+    var wasSolved = solved;
+    var i, r, c, ok = true;
+    for (i = 0; i < cells.length; i++) if (cells[i] === 3) cells[i] = 0;
+    var rowOk = [], colOk = [];
+    for (r = 0; r < N; r++) {
+      rowOk[r] = same(lineClue((function (r) { return function (k) { return cells[r * N + k] === 1; }; })(r), N), rowCl[r]);
+      if (!rowOk[r]) ok = false;
+    }
+    for (c = 0; c < N; c++) {
+      colOk[c] = same(lineClue((function (c) { return function (k) { return cells[k * N + c] === 1; }; })(c), N), colCl[c]);
+      if (!colOk[c]) ok = false;
+    }
+    if (autoChk.checked) {
+      for (r = 0; r < N; r++) for (c = 0; c < N; c++) {
+        if (cells[r * N + c] === 0 && (rowOk[r] || colOk[c])) cells[r * N + c] = 3;
+      }
+    }
+    for (r = 0; r < N; r++) rcEls[r].classList.toggle("done", rowOk[r]);
+    for (c = 0; c < N; c++) ccEls[c].classList.toggle("done", colOk[c]);
+    for (r = 0; r < N; r++) markNums(rcEls[r], rowCl[r], function (k) { return cells[r * N + k]; }, rowOk[r]);
+    for (c = 0; c < N; c++) markNums(ccEls[c], colCl[c], function (k) { return cells[k * N + c]; }, colOk[c]);
+    for (i = 0; i < cells.length; i++) paint(i);
+    solved = ok;
+    if (ok) {
+      for (i = 0; i < cells.length; i++) cells[i] = sol[Math.floor(i / N)][i % N] === "." ? 0 : 1;
+      for (i = 0; i < cells.length; i++) paint(i);
+      store("done_" + P.id, "1");
+    }
+    grid.classList.toggle("rev", solved);
+    if (solved) bands(null, null);
+    undoBtn.disabled = solved || undo.length === 0;
+    updatePanelBtn();
+    showStatus();
+
+    if (fromMove && ok && !wasSolved) {
+      justOpenedIndex = pIndex;
+      if (doneCount() === PUZZLES.length) {
+        panelAutoTimer = setTimeout(function () { openPanel(); }, 950);
+      }
+    }
+  }
+  function save() {
+    var s = "";
+    for (var i = 0; i < cells.length; i++) s += norm(cells[i]);
+    store(P.id, s);
+  }
+  function showStatus(text) {
+    statusEl.textContent = "";
+    if (solved) {
+      var st = document.createElement("strong");
+      st.textContent = "Собрано: " + P.name;
+      statusEl.appendChild(st);
+
+      var cnt = doneCount();
+      var bp = document.createElement("button");
+      bp.type = "button";
+      bp.className = cnt === PUZZLES.length ? "" : "sec";
+      bp.textContent = cnt === PUZZLES.length ? "Смотреть картину" : "К картине (" + cnt + "/" + PUZZLES.length + ")";
+      bp.addEventListener("click", function () {
+        justOpenedIndex = pIndex;
+        openPanel();
+      });
+      statusEl.appendChild(bp);
+
+      if (cnt < PUZZLES.length) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.textContent = "Следующий";
+        b.addEventListener("click", function () { load(nextInPath()); });
+        statusEl.appendChild(b);
+      }
+      return;
+    }
+    if (text) { if (statusEl.textContent !== text) statusEl.textContent = text; return; }
+    var touch = window.matchMedia("(hover: none), (pointer: coarse)").matches;
+    statusEl.textContent = touch
+      ? "Один палец рисует. Двигать поле: кнопка «Двигать» или два пальца."
+      : "Левая кнопка закрашивает, правая ставит крестик.";
+  }
+  function bands(r, c) {
+    if (r === null) { r = -1; c = -1; }
+    if (r === bandR && c === bandC) return;
+    if (bandR >= 0) { rcEls[bandR].classList.remove("hl"); ccEls[bandC].classList.remove("hl"); }
+    bandR = r; bandC = c;
+    var on = r >= 0;
+    rowBand.classList.toggle("on", on);
+    colBand.classList.toggle("on", on);
+    if (!on) return;
+    rcEls[r].classList.add("hl"); ccEls[c].classList.add("hl");
+    rowBand.style.cssText = "left:0;top:" + r * cell + "px;width:" + N * cell + "px;height:" + cell + "px";
+    colBand.style.cssText = "top:0;left:" + c * cell + "px;height:" + N * cell + "px;width:" + cell + "px";
+  }
+
+  /* ---------- указатель: рисование и жесты ---------- */
+  function local(e) {
+    var rect = winRect || gridwin.getBoundingClientRect();
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  }
+  function hit(e, clampToGrid) {
+    var p = local(e);
+    var c = Math.floor((p.x - tx - EDGE) / cell), r = Math.floor((p.y - ty - EDGE) / cell);
+    if (clampToGrid) return { r: clamp(r, 0, N - 1), c: clamp(c, 0, N - 1) };
+    if (r < 0 || c < 0 || r >= N || c >= N) return null;
+    return { r: r, c: c };
+  }
+  function touchCell(r, c) {
+    var i = r * N + c;
+    if (stroke.seen[i]) return;
+    stroke.seen[i] = 1;
+    if (norm(cells[i]) !== stroke.from) return;
+    cells[i] = stroke.target;
+    stroke.count++;
+    paint(i);
+  }
+  var lens = $("lens"), lctx = lens.getContext("2d"), lensCol = null, lensShown = false;
+  function lensOn(e, r, c) {
+    if (e.pointerType === "mouse" || N < 15) return;
+    var cs = getComputedStyle(document.documentElement);
+    lensCol = {};
+    ["--tile", "--cross", "--surface", "--grout", "--accent"].forEach(function (k) { lensCol[k] = cs.getPropertyValue(k).trim(); });
+    var right = e.clientX <= window.innerWidth / 2;
+    lens.style.left = right ? "auto" : "8px";
+    lens.style.right = right ? "8px" : "auto";
+    lens.style.display = "block";
+    lensShown = true;
+    lensDraw(r, c);
+  }
+  function lensOff() { if (lensShown) { lens.style.display = "none"; lensShown = false; } }
+  function lensDraw(r, c) {
+    if (!lensShown) return;
+    var K = 3, S = 18, W = (2 * K + 1) * S, i, j;
+    lens.width = lens.height = W;
+    lctx.fillStyle = lensCol["--surface"]; lctx.fillRect(0, 0, W, W);
+    for (i = -K; i <= K; i++) for (j = -K; j <= K; j++) {
+      var rr = r + i, cc = c + j, x = (j + K) * S, y = (i + K) * S;
+      if (rr < 0 || cc < 0 || rr >= N || cc >= N) { lctx.fillStyle = lensCol["--grout"]; lctx.fillRect(x, y, S, S); continue; }
+      var v = cells[rr * N + cc];
+      if (v === 1) { lctx.fillStyle = lensCol["--tile"]; lctx.fillRect(x + 1, y + 1, S - 2, S - 2); }
+      else if (v === 2 || v === 3) {
+        lctx.strokeStyle = lensCol["--cross"]; lctx.lineWidth = 2; lctx.beginPath();
+        lctx.moveTo(x + 5, y + 5); lctx.lineTo(x + S - 5, y + S - 5); lctx.moveTo(x + S - 5, y + 5); lctx.lineTo(x + 5, y + S - 5); lctx.stroke();
+      }
+      lctx.strokeStyle = lensCol["--grout"]; lctx.lineWidth = 1; lctx.strokeRect(x + .5, y + .5, S - 1, S - 1);
+    }
+    lctx.strokeStyle = lensCol["--accent"]; lctx.lineWidth = 3;
+    lctx.strokeRect(K * S + 1.5, K * S + 1.5, S - 3, S - 3);
+  }
+  function startStroke(e) {
+    if (solved) return;
+    if (e.pointerType === "mouse" && e.button !== 0 && e.button !== 2) return;
+    var h = hit(e, false);
+    if (!h) return;
+    var tool = mode;
+    if (e.pointerType === "mouse" && e.button === 2) tool = mode === "fill" ? "cross" : "fill";
+    var val = tool === "fill" ? 1 : 2;
+    var from = norm(cells[h.r * N + h.c]);
+    stroke = {
+      id: e.pointerId, r0: h.r, c0: h.c, lr: h.r, lc: h.c, axis: null,
+      x0: e.clientX, y0: e.clientY, touch: e.pointerType !== "mouse",
+      from: from, target: from === val ? 0 : val,
+      snap: cells.slice(), seen: new Uint8Array(N * N), count: 0
+    };
+    touchCell(h.r, h.c);
+    bands(h.r, h.c);
+    showStatus("Строка " + (h.r + 1) + ", столбец " + (h.c + 1));
+    lensOn(e, h.r, h.c);
+    if (e.pointerType !== "mouse" && navigator.vibrate) { try { navigator.vibrate(8); } catch (err) {} }
+  }
+  function moveStroke(e) {
+    var h = hit(e, true);
+    if (!stroke.axis) {
+      if (h.r === stroke.r0 && h.c === stroke.c0) return;
+      stroke.axis = Math.abs(e.clientX - stroke.x0) >= Math.abs(e.clientY - stroke.y0) ? "row" : "col";
+    }
+    var r = stroke.axis === "row" ? stroke.r0 : h.r;
+    var c = stroke.axis === "col" ? stroke.c0 : h.c;
+    var a, b, k;
+    if (stroke.axis === "row") {
+      a = Math.min(stroke.lc, c); b = Math.max(stroke.lc, c);
+      for (k = a; k <= b; k++) touchCell(r, k);
+    } else {
+      a = Math.min(stroke.lr, r); b = Math.max(stroke.lr, r);
+      for (k = a; k <= b; k++) touchCell(k, c);
+    }
+    stroke.lr = r; stroke.lc = c;
+    bands(r, c);
+    lensDraw(r, c);
+    var len = Math.abs(r - stroke.r0) + Math.abs(c - stroke.c0) + 1;
+    showStatus("Строка " + (r + 1) + ", столбец " + (c + 1) + " · длина " + len);
+  }
+  function endStroke() {
+    var s = stroke;
+    stroke = null;
+    lensOff();
+    if (s && s.touch) bands(s.lr, s.lc); else bands(null, null);
+    if (!s) return;
+    if (s.count > 0) {
+      undo.push(s.snap);
+      if (undo.length > 200) undo.shift();
+      refresh(true);
+      save();
+    } else {
+      showStatus();
+    }
+  }
+  function cancelStroke() {
+    if (!stroke) return;
+    cells = stroke.snap;
+    stroke = null;
+    lensOff();
+    bands(null, null);
+    refresh(false);
+  }
+  function pinchState() {
+    var pts = Array.from(pointers.values());
+    var rect = winRect || gridwin.getBoundingClientRect();
+    var dx = pts[0].x - pts[1].x, dy = pts[0].y - pts[1].y;
+    return {
+      dist: Math.max(10, Math.sqrt(dx * dx + dy * dy)),
+      mx: (pts[0].x + pts[1].x) / 2 - rect.left,
+      my: (pts[0].y + pts[1].y) / 2 - rect.top
+    };
+  }
+
+  gridwin.addEventListener("pointerdown", function (e) {
+    if (e.pointerType === "mouse") e.preventDefault();
+    try { gridwin.setPointerCapture(e.pointerId); } catch (err) {}
+    winRect = gridwin.getBoundingClientRect();
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 1 && !waitAllUp) {
+      if (mode === "pan") pan = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      else startStroke(e);
+    } else if (pointers.size === 2) {
+      cancelStroke();
+      pan = null;
+      var ps = pinchState();
+      pinch = { dist: ps.dist, zoom: zoom, base: cell, ux: (ps.mx - tx) / cell, uy: (ps.my - ty) / cell };
+      live = zoom;
+      waitAllUp = true;
+    }
+  });
+  gridwin.addEventListener("pointermove", function (e) {
+    if (pointers.has(e.pointerId)) pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinch && pointers.size >= 2) {
+      var ps = pinchState();
+      live = clamp(pinch.zoom * ps.dist / pinch.dist, 1, maxZoom);
+      var nc = baseCell * live, sc = nc / pinch.base, cw = N * nc + EDGE;
+      tx = clamp(ps.mx - pinch.ux * nc, Math.min(0, visW - cw), 0);
+      ty = clamp(ps.my - pinch.uy * nc, Math.min(0, visH - cw), 0);
+      grid.style.transform = "translate(" + tx + "px," + ty + "px) scale(" + sc + ")";
+      colstrip.style.setProperty("--cell", nc + "px");
+      rowstrip.style.setProperty("--cell", nc + "px");
+      colstrip.style.transform = "translateX(" + tx + "px)";
+      rowstrip.style.transform = "translateY(" + ty + "px)";
+      return;
+    }
+    if (pan && e.pointerId === pan.id) {
+      tx += e.clientX - pan.x; ty += e.clientY - pan.y;
+      pan.x = e.clientX; pan.y = e.clientY;
+      place();
+      return;
+    }
+    if (stroke && e.pointerId === stroke.id) { moveStroke(e); return; }
+    if (e.pointerType === "mouse" && !solved && pointers.size === 0 && mode !== "pan") {
+      var h = hit(e, false);
+      if (h) bands(h.r, h.c); else bands(null, null);
+    }
+  });
+  function up(e) {
+    pointers.delete(e.pointerId);
+    if (stroke && e.pointerId === stroke.id) {
+      if (e.type === "pointercancel") cancelStroke(); else endStroke();
+    }
+    if (pan && e.pointerId === pan.id) pan = null;
+    if (pointers.size < 2 && pinch) { pinch = null; zoom = live; apply(); }
+    if (pointers.size === 0) waitAllUp = false;
+  }
+  gridwin.addEventListener("pointerup", up);
+  gridwin.addEventListener("pointercancel", up);
+  gridwin.addEventListener("pointerleave", function (e) {
+    if (e.pointerType === "mouse" && !stroke) bands(null, null);
+  });
+  gridwin.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  gridwin.addEventListener("wheel", function (e) {
+    if (maxZoom <= 1) return;
+    e.preventDefault();
+    var p = local(e);
+    setZoom(zoom * (e.deltaY < 0 ? 1.15 : 1 / 1.15), p.x, p.y);
+  }, { passive: false });
+
+  /* ---------- кнопки ---------- */
+  function setMode(m) {
+    mode = m;
+    mFill.setAttribute("aria-pressed", String(m === "fill"));
+    mCross.setAttribute("aria-pressed", String(m === "cross"));
+    mPan.setAttribute("aria-pressed", String(m === "pan"));
+    gridwin.style.cursor = m === "pan" ? "grab" : "";
+    bands(null, null);
+  }
+  mFill.addEventListener("click", function () { setMode("fill"); });
+  mCross.addEventListener("click", function () { setMode("cross"); });
+  mPan.addEventListener("click", function () { setMode("pan"); });
+  undoBtn.addEventListener("click", function () {
+    if (solved || !undo.length) return;
+    cells = undo.pop();
+    refresh(false);
+    save();
+  });
+  zoomIn.addEventListener("click", function () { setZoom(zoom * 1.35); });
+  zoomOut.addEventListener("click", function () { setZoom(zoom / 1.35); });
+  autoChk.addEventListener("change", function () {
+    store("auto", autoChk.checked ? "1" : "0");
+    refresh(false);
+  });
+  resetBtn.addEventListener("click", function () {
+    var now = Date.now();
+    if (now - resetArmed > 3000) {
+      resetArmed = now;
+      resetBtn.textContent = "Точно стереть?";
+      setTimeout(function () { resetBtn.textContent = "Начать заново"; }, 3000);
+      return;
+    }
+    resetArmed = 0;
+    resetBtn.textContent = "Начать заново";
+    store(P.id, null);
+    store("done_" + P.id, null);
+    load(pIndex);
+  });
+  $("helpBtn").addEventListener("click", function () {
+    var d = $("help");
+    if (d.showModal) d.showModal(); else d.setAttribute("open", "");
+  });
+
+  var PATH = (function () {
+    var out = [];
+    for (var i = 0; i < PUZZLES.length; i++) out.push(i);
+    return out;
+  })();
+  function nextInPath() {
+    var pos = PATH.indexOf(pIndex), q;
+    for (q = 1; q <= PATH.length; q++) {
+      var i = PATH[(pos + q) % PATH.length];
+      if (!isDone(PUZZLES[i])) return i;
+    }
+    return PATH[(pos + 1) % PATH.length];
+  }
+
+  var PANEL_ART = "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20300%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20width%3D%22300%22%20height%3D%22300%22%20fill%3D%22%23a9d8ed%22%2F%3E%3Cpath%20fill%3D%22%23c7e6f1%22%20d%3D%22M0%2056h300v83H0z%22%2F%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2242%22%20r%3D%2223%22%20fill%3D%22%23ffda65%22%2F%3E%3Cpath%20fill%3D%22%23fff9e9%22%20d%3D%22M80%2030h13v-8h24v7h15v8h14v8H70v-8h10z%20M210%2047h13v-9h22v8h14v8h17v8h-74v-8h8z%22%2F%3E%3Cpath%20fill%3D%22%23829aaa%22%20d%3D%22M0%20142l32-32%2019%2015%2037-45%2030%2029%2024-19%2038%2038%2040-48%2021%2020%2024-16%2035%2038v57H0z%22%2F%3E%3Cpath%20fill%3D%22%23536e85%22%20d%3D%22M0%20170l34-29%2022%208%2037-48%2033%2037%2026-21%2034%2031%2036-49%2029%2035%2019-16%2030%2030v49H0z%22%2F%3E%3Cpath%20fill%3D%22%23e9f1f0%22%20d%3D%22M56%20149l37-48%2033%2037-17-7-10%209-9-16-15%2017z%20M186%20148l36-49%2029%2035-14-6-10%209-9-15-13%2018z%20M32%20110l19%2015-12-4-7%207-9-9z%22%2F%3E%3Cpath%20fill%3D%22%23718d9e%22%20d%3D%22M93%20101l-3%2023%209%2016%2010-9%2017%207%2026%2029-34-9-19%2013-21-19z%20M222%2099l-4%2023%209%2015%2010-9%2014%206%2022%2032-35-14-17%2017-17-20z%22%2F%3E%3Cpath%20fill%3D%22%23477e62%22%20d%3D%22M0%20167l24-12%2030%208%2024-8%2032%2013%2031-9%2031%209%2027-9%2030%205%2035-12%2036%2010v56H0z%22%2F%3E%3Cpath%20fill%3D%22%2328604b%22%20d%3D%22M0%20179l34-8%2038%2010%2039-7%2035%209%2038-9%2035%205%2034-10%2047%2010v45H0z%22%2F%3E%3Cpath%20fill%3D%22%234d9dc1%22%20d%3D%22M0%20205l45-5%2041%206%2037-8%2037%205%2036-6%2044%205%2030-7%2030%204v101H0z%22%2F%3E%3Cpath%20fill%3D%22%2379bed3%22%20d%3D%22M0%20222h60v3H0z%20M87%20213h59v3H87z%20M171%20226h85v3h-85z%20M225%20211h60v3h-60z%20M30%20244h79v4H30z%20M130%20256h82v3h-82z%20M209%20241h64v3h-64z%20M54%20277h82v4H54z%20M183%20282h88v4h-88z%22%2F%3E%3Cpath%20fill%3D%22%23315d43%22%20d%3D%22M0%20190l18%207%2020%2021%2013%2022%2021%2015%2018%2026%2020%2019H0z%20M300%20191l-20%2014-13%2023-19%2017-11%2020-26%2035h89z%22%2F%3E%3Cpath%20fill%3D%22%23548557%22%20d%3D%22M0%20215l24%207%2016%2023%2023%2012%2013%2022%2022%2021H0z%20M300%20215l-22%2012-15%2025-22%2017-18%2031h77z%22%2F%3E%3Cg%20fill%3D%22%23194e3c%22%3E%3Cpath%20d%3D%22M12%20140l-12%2029h7l-7%2017h9l-9%2017h26l-9-17h9l-8-17h6z%20M37%20159l-10%2023h6l-9%2017h8l-10%2018h31l-9-18h7l-9-17h6z%20M65%20175l-8%2020h5l-8%2014h6l-8%2015h27l-8-15h6l-8-14h5z%20M280%20143l-12%2029h7l-10%2019h8l-10%2018h34l-10-18h8l-9-19h6z%20M253%20168l-9%2022h5l-8%2016h6l-9%2016h29l-9-16h6l-8-16h5z%22%2F%3E%3C%2Fg%3E%3Cpath%20fill%3D%22%23a7a778%22%20d%3D%22M0%20270l23%203%2022%2011%2025%2016H0z%20M300%20267l-23%208-17%2013-13%2012h53z%22%2F%3E%3C%2Fsvg%3E";
+
+  var panel = $("panel");
+  function buildPanel() {
+    var host = $("panelArt"), count = 0;
+    host.textContent = "";
+    PUZZLES.forEach(function (p, i) {
+      var done = isDone(p), b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("aria-label", "Фрагмент " + (i + 1) + (done ? ", собран" : ", не собран"));
+      if (done) {
+        count++;
+        b.style.backgroundImage = 'url("' + PANEL_ART + '")';
+        b.style.backgroundPosition = ((i % 3) * 50) + "% " + (Math.floor(i / 3) * 50) + "%";
+        b.title = "Фрагмент " + (i + 1) + " — собран";
+        if (i === justOpenedIndex) b.className = "just-opened";
+      } else {
+        b.className = "locked";
+        b.textContent = String(i + 1);
+      }
+      b.addEventListener("click", function () {
+        if (panel.close) panel.close(); else panel.removeAttribute("open");
+        load(i);
+      });
+      host.appendChild(b);
+    });
+    var complete = count === PUZZLES.length;
+    host.classList.toggle("complete", complete);
+    $("panelBanner").classList.toggle("on", complete);
+    $("panelProgress").textContent = complete
+      ? "Открыты все " + PUZZLES.length + " фрагментов"
+      : "Собрано фрагментов: " + count + " из " + PUZZLES.length;
+    $("panelHint").textContent = complete
+      ? "Нажмите на любой фрагмент, чтобы переиграть его, или сбросьте картину для новой сборки."
+      : "Нажмите на фрагмент, чтобы открыть его уровень. После решения всех девяти уровней картина соберётся целиком.";
+    justOpenedIndex = -1;
+  }
+  function openPanel() {
+    buildPanel();
+    if (!panel.open) {
+      if (panel.showModal) panel.showModal(); else panel.setAttribute("open", "");
+    }
+  }
+  panelBtn.addEventListener("click", function () { openPanel(); });
+
+  var resetPanelBtn = $("resetPanelBtn");
+  resetPanelBtn.addEventListener("click", function () {
+    var now = Date.now();
+    if (now - panelResetArmed > 3000) {
+      panelResetArmed = now;
+      resetPanelBtn.textContent = "Точно сбросить всё?";
+      setTimeout(function () { resetPanelBtn.textContent = "Сбросить картину"; }, 3000);
+      return;
+    }
+    panelResetArmed = 0;
+    resetPanelBtn.textContent = "Сбросить картину";
+    PUZZLES.forEach(function (p) {
+      store(p.id, null);
+      store("done_" + p.id, null);
+    });
+    if (panel.close) panel.close(); else panel.removeAttribute("open");
+    load(0);
+  });
+
+  var menu = $("menu"), menuBody = $("menuBody");
+  function colOf(p, ch) { return p.pal ? p.pal[ch.charCodeAt(0) - 97] : COLORS[ch]; }
+  function thumb(p, done, idx) {
+    if (!done) {
+      var stub = document.createElement("div");
+      stub.className = "lv-stub";
+      stub.textContent = String(idx + 1);
+      return stub;
+    }
+    var n = p.rows.length, S = Math.max(2, Math.floor(40 / n)), cv = document.createElement("canvas");
+    cv.width = cv.height = n * S;
+    var x = cv.getContext("2d");
+    x.fillStyle = p.bg || "#dce5e9";
+    x.fillRect(0, 0, cv.width, cv.height);
+    for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) {
+      var ch = p.rows[r][c];
+      if (ch !== ".") { x.fillStyle = colOf(p, ch); x.fillRect(c * S, r * S, S, S); }
+    }
+    return cv;
+  }
+  function buildMenu() {
+    menuBody.textContent = "";
+    var groups = {};
+    PUZZLES.forEach(function (p, i) { (groups[p.rows.length] = groups[p.rows.length] || []).push(i); });
+    Object.keys(groups).map(Number).sort(function (a, b) { return a - b; }).forEach(function (n) {
+      var done = groups[n].filter(function (i) { return isDone(PUZZLES[i]); }).length;
+      var h = document.createElement("h3");
+      h.textContent = n + "×" + n + ": собрано " + done + " из " + groups[n].length;
+      menuBody.appendChild(h);
+      var g = document.createElement("div");
+      g.className = "lvgrid";
+      groups[n].forEach(function (i) {
+        var p = PUZZLES[i], d = isDone(p), b = document.createElement("button");
+        b.type = "button";
+        b.className = "lv" + (i === pIndex ? " cur" : "");
+        b.appendChild(thumb(p, d, i));
+        var sp = document.createElement("span");
+        sp.textContent = (d ? "✓ " : "") + p.name;
+        b.appendChild(sp);
+        var dl = p.d || 0, dd = document.createElement("span");
+        dd.className = "dots";
+        dd.textContent = "●".repeat(dl + 1) + "○".repeat(2 - dl);
+        dd.title = ["Лёгкий", "Средний", "Сложный"][dl];
+        b.appendChild(dd);
+        b.addEventListener("click", function () { if (menu.close) menu.close(); else menu.removeAttribute("open"); load(i); });
+        g.appendChild(b);
+      });
+      menuBody.appendChild(g);
+    });
+  }
+  $("lvBtn").addEventListener("click", function () {
+    buildMenu();
+    if (menu.showModal) menu.showModal(); else menu.setAttribute("open", "");
+  });
+
+  var rz;
+  function scheduleLayout() {
+    clearTimeout(rz);
+    rz = setTimeout(layout, 80);
+  }
+  window.addEventListener("resize", scheduleLayout);
+  window.addEventListener("orientationchange", scheduleLayout);
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", scheduleLayout);
+  if (window.ResizeObserver) {
+    var areaObserver = new ResizeObserver(scheduleLayout);
+    areaObserver.observe(area);
+  }
+
+  if (store("auto") === "0") autoChk.checked = false;
+  var last = parseInt(store("last"), 10);
+  load(last >= 0 && last < PUZZLES.length ? last : 0);
+})();
+</script>
+</body>
+</html>
