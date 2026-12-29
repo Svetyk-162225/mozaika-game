@@ -9,12 +9,14 @@
   var PUZZLES = DATA.PUZZLES;
 
   var EDGE = 2;
+  var AD_COOLDOWN_MS = 180000; // не чаще раза в 3 минуты
   var $ = function (id) { return document.getElementById(id); };
   var area = $("area"), board = $("board"), gridwin = $("gridwin"), grid = $("grid");
   var colstrip = $("colstrip"), rowstrip = $("rowstrip"), statusEl = $("status");
-  var mFill = $("mFill"), mCross = $("mCross"), undoBtn = $("undoBtn");
+  var mFill = $("mFill"), mCross = $("mCross"), undoBtn = $("undoBtn"), hintBtn = $("hintBtn");
   var zoomIn = $("zoomIn"), zoomOut = $("zoomOut"), autoChk = $("autoChk"), resetBtn = $("resetBtn");
   var mPan = $("mPan"), mini = $("mini"), miniV = $("miniV"), panelBtn = $("panelBtn");
+  var menu = $("menu"), menuBody = $("menuBody"), panel = $("panel"), helpDlg = $("help");
   var bandR = -1, bandC = -1, shown = [], winRect = null, live = 1, pan = null;
 
   var P, N, sol, rowCl, colCl, cells, cellEls, rcEls, ccEls, baseCls;
@@ -24,6 +26,10 @@
   var pointers = new Map(), stroke = null, pinch = null, waitAllUp = false;
   var resetArmed = 0, resetTimer = null, panelResetArmed = 0, panelResetTimer = null;
   var justOpenedIndex = -1, panelAutoTimer = null;
+  var lastAdTime = 0, adBusy = false, hintFlashTimer = null;
+
+  // Блокируем контекстное меню по всей странице (требование Яндекс Игр)
+  document.addEventListener("contextmenu", function (e) { e.preventDefault(); });
 
   function applyPanelTitle() {
     document.title = "Мозаика — " + PANEL_TITLE;
@@ -48,6 +54,20 @@
     panelBtn.textContent = "Картина " + c + "/" + PUZZLES.length;
     panelBtn.classList.toggle("ready", c === PUZZLES.length);
   }
+  function hasFreeHint() {
+    return P && store("hint_used_" + P.id) !== "1";
+  }
+  function updateHintBtn() {
+    if (!hintBtn) return;
+    hintBtn.disabled = solved || adBusy;
+    hintBtn.textContent = hasFreeHint() ? "Подсказка (1)" : "Подсказка · видео";
+  }
+
+  function syncGameplay() {
+    var modalOpen = (menu && menu.open) || (panel && panel.open) || (helpDlg && helpDlg.open);
+    if (!solved && !modalOpen && !document.hidden) SDK.gameplayStart();
+    else SDK.gameplayStop();
+  }
 
   function lineClue(get, n) {
     var out = [], run = 0;
@@ -63,12 +83,37 @@
     for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
     return true;
   }
+  function hasLineError(getVal, n, clue, isOk) {
+    if (isOk) return false;
+    var clueSum = 0, maxClue = 0, i;
+    for (i = 0; i < clue.length; i++) {
+      clueSum += clue[i];
+      if (clue[i] > maxClue) maxClue = clue[i];
+    }
+    var filled = 0, empty = 0, run = 0, maxRun = 0;
+    for (i = 0; i < n; i++) {
+      var v = getVal(i);
+      if (v === 1) {
+        filled++;
+        run++;
+        if (run > maxRun) maxRun = run;
+      } else {
+        run = 0;
+        if (v === 0) empty++;
+      }
+    }
+    if (filled > clueSum) return true;
+    if (maxRun > maxClue) return true;
+    if (empty === 0 && !isOk) return true;
+    return false;
+  }
   function norm(v) { return v === 3 ? 0 : v; }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 
   /* ---------- загрузка головоломки ---------- */
   function load(index) {
     clearTimeout(panelAutoTimer);
+    clearTimeout(hintFlashTimer);
     pIndex = index;
     P = PUZZLES[index];
     N = P.rows.length;
@@ -92,6 +137,8 @@
     refresh(false);
     $("lvBtn").textContent = P.name;
     updatePanelBtn();
+    updateHintBtn();
+    syncGameplay();
   }
 
   function build() {
@@ -214,6 +261,17 @@
     ty = ay - uy * newCell;
     apply();
   }
+  function ensureCellVisible(r, c) {
+    var cx = EDGE + (c + 0.5) * cell;
+    var cy = EDGE + (r + 0.5) * cell;
+    var inX = cx + tx >= cell * 0.5 && cx + tx <= visW - cell * 0.5;
+    var inY = cy + ty >= cell * 0.5 && cy + ty <= visH - cell * 0.5;
+    if (!inX || !inY) {
+      tx = visW / 2 - cx;
+      ty = visH / 2 - cy;
+      place();
+    }
+  }
 
   /* ---------- отрисовка состояния ---------- */
   function paint(i) {
@@ -265,8 +323,14 @@
         if (cells[r * N + c] === 0 && (rowOk[r] || colOk[c])) cells[r * N + c] = 3;
       }
     }
-    for (r = 0; r < N; r++) rcEls[r].classList.toggle("done", rowOk[r]);
-    for (c = 0; c < N; c++) ccEls[c].classList.toggle("done", colOk[c]);
+    for (r = 0; r < N; r++) {
+      rcEls[r].classList.toggle("done", rowOk[r]);
+      rcEls[r].classList.toggle("err", !ok && hasLineError(function (k) { return cells[r * N + k]; }, N, rowCl[r], rowOk[r]));
+    }
+    for (c = 0; c < N; c++) {
+      ccEls[c].classList.toggle("done", colOk[c]);
+      ccEls[c].classList.toggle("err", !ok && hasLineError(function (k) { return cells[k * N + c]; }, N, colCl[c], colOk[c]));
+    }
     for (r = 0; r < N; r++) markNums(rcEls[r], rowCl[r], function (k) { return cells[r * N + k]; }, rowOk[r]);
     for (c = 0; c < N; c++) markNums(ccEls[c], colCl[c], function (k) { return cells[k * N + c]; }, colOk[c]);
     for (i = 0; i < cells.length; i++) paint(i);
@@ -279,8 +343,10 @@
     grid.classList.toggle("rev", solved);
     if (solved) bands(null, null);
     undoBtn.disabled = solved || undo.length === 0;
+    updateHintBtn();
     updatePanelBtn();
     showStatus();
+    if (solved !== wasSolved) syncGameplay();
 
     if (fromMove && ok && !wasSolved) {
       justOpenedIndex = pIndex;
@@ -293,6 +359,21 @@
     var s = "";
     for (var i = 0; i < cells.length; i++) s += norm(cells[i]);
     store(P.id, s);
+  }
+  function goToNextLevel() {
+    var nextIdx = nextInPath();
+    var now = Date.now();
+    if (doneCount() >= 2 && now - lastAdTime >= AD_COOLDOWN_MS && !adBusy) {
+      adBusy = true;
+      updateHintBtn();
+      SDK.showInterstitial(function () {
+        adBusy = false;
+        lastAdTime = Date.now();
+        load(nextIdx);
+      });
+      return;
+    }
+    load(nextIdx);
   }
   function showStatus(text) {
     statusEl.textContent = "";
@@ -316,7 +397,7 @@
         var b = document.createElement("button");
         b.type = "button";
         b.textContent = "Следующий";
-        b.addEventListener("click", function () { load(nextInPath()); });
+        b.addEventListener("click", goToNextLevel);
         statusEl.appendChild(b);
       }
       return;
@@ -339,6 +420,69 @@
     rcEls[r].classList.add("hl"); ccEls[c].classList.add("hl");
     rowBand.style.cssText = "left:0;top:" + r * cell + "px;width:" + N * cell + "px;height:" + cell + "px";
     colBand.style.cssText = "top:0;left:" + c * cell + "px;height:" + N * cell + "px;width:" + cell + "px";
+  }
+
+  /* ---------- подсказки ---------- */
+  function flashCell(r, c) {
+    var idx = r * N + c;
+    var el = cellEls[idx];
+    if (!el) return;
+    ensureCellVisible(r, c);
+    bands(r, c);
+    el.classList.remove("hint-flash");
+    void el.offsetWidth;
+    el.classList.add("hint-flash");
+    clearTimeout(hintFlashTimer);
+    hintFlashTimer = setTimeout(function () {
+      el.classList.remove("hint-flash");
+    }, 1450);
+  }
+  function applyHint() {
+    if (solved) return false;
+    var r, c, i, want, cur;
+    var target = null;
+
+    // 1. Сначала ищем и исправляем явную ошибку (лишняя закраска или неверный крестик)
+    for (r = 0; r < N && !target; r++) {
+      for (c = 0; c < N; c++) {
+        i = r * N + c;
+        want = sol[r][c] === "." ? 0 : 1;
+        cur = norm(cells[i]);
+        if (want === 0 && cur === 1) {
+          target = { r: r, c: c, val: 2, msg: "Исправлена ошибка: строка " + (r + 1) + ", столбец " + (c + 1) };
+          break;
+        }
+        if (want === 1 && cur === 2) {
+          target = { r: r, c: c, val: 1, msg: "Исправлена ошибка: строка " + (r + 1) + ", столбец " + (c + 1) };
+          break;
+        }
+      }
+    }
+
+    // 2. Если ошибок нет — открываем незакрашенную клетку решения
+    if (!target) {
+      var candidates = [];
+      for (r = 0; r < N; r++) {
+        for (c = 0; c < N; c++) {
+          i = r * N + c;
+          if (sol[r][c] !== "." && cells[i] !== 1) candidates.push({ r: r, c: c });
+        }
+      }
+      if (!candidates.length) return false;
+      var pick = candidates[Math.floor(Math.random() * candidates.length)];
+      target = { r: pick.r, c: pick.c, val: 1, msg: "Подсказка: строка " + (pick.r + 1) + ", столбец " + (pick.c + 1) };
+    }
+
+    undo.push(cells.slice());
+    if (undo.length > 200) undo.shift();
+    cells[target.r * N + target.c] = target.val;
+    refresh(true);
+    save();
+    if (!solved) {
+      flashCell(target.r, target.c);
+      showStatus(target.msg);
+    }
+    return true;
   }
 
   /* ---------- указатель: рисование и жесты ---------- */
@@ -530,7 +674,6 @@
   gridwin.addEventListener("pointerleave", function (e) {
     if (e.pointerType === "mouse" && !stroke) bands(null, null);
   });
-  gridwin.addEventListener("contextmenu", function (e) { e.preventDefault(); });
   gridwin.addEventListener("wheel", function (e) {
     if (maxZoom <= 1) return;
     e.preventDefault();
@@ -550,6 +693,26 @@
   mFill.addEventListener("click", function () { setMode("fill"); });
   mCross.addEventListener("click", function () { setMode("cross"); });
   mPan.addEventListener("click", function () { setMode("pan"); });
+  if (hintBtn) {
+    hintBtn.addEventListener("click", function () {
+      if (solved || adBusy) return;
+      if (hasFreeHint()) {
+        store("hint_used_" + P.id, "1");
+        updateHintBtn();
+        applyHint();
+        return;
+      }
+      adBusy = true;
+      updateHintBtn();
+      SDK.showRewarded(
+        function () { applyHint(); },
+        function () {
+          adBusy = false;
+          updateHintBtn();
+        }
+      );
+    });
+  }
   undoBtn.addEventListener("click", function () {
     if (solved || !undo.length) return;
     cells = undo.pop();
@@ -578,11 +741,12 @@
     resetBtn.textContent = "Начать заново";
     store(P.id, null);
     store("done_" + P.id, null);
+    store("hint_used_" + P.id, null);
     load(pIndex);
   });
   $("helpBtn").addEventListener("click", function () {
-    var d = $("help");
-    if (d.showModal) d.showModal(); else d.setAttribute("open", "");
+    if (helpDlg.showModal) helpDlg.showModal(); else helpDlg.setAttribute("open", "");
+    syncGameplay();
   });
 
   var PATH = (function () {
@@ -599,7 +763,6 @@
     return PATH[(pos + 1) % PATH.length];
   }
 
-  var panel = $("panel");
   function buildPanel() {
     var host = $("panelArt"), count = 0;
     host.textContent = "";
@@ -639,6 +802,7 @@
     if (!panel.open) {
       if (panel.showModal) panel.showModal(); else panel.setAttribute("open", "");
     }
+    syncGameplay();
   }
   panelBtn.addEventListener("click", function () { openPanel(); });
 
@@ -660,12 +824,12 @@
     PUZZLES.forEach(function (p) {
       store(p.id, null);
       store("done_" + p.id, null);
+      store("hint_used_" + p.id, null);
     });
     if (panel.close) panel.close(); else panel.removeAttribute("open");
     load(0);
   });
 
-  var menu = $("menu"), menuBody = $("menuBody");
   function colOf(p, ch) { return p.pal ? p.pal[ch.charCodeAt(0) - 97] : COLORS[ch]; }
   function thumb(p, done, idx) {
     if (!done) {
@@ -718,7 +882,13 @@
   $("lvBtn").addEventListener("click", function () {
     buildMenu();
     if (menu.showModal) menu.showModal(); else menu.setAttribute("open", "");
+    syncGameplay();
   });
+
+  [menu, panel, helpDlg].forEach(function (d) {
+    if (d) d.addEventListener("close", syncGameplay);
+  });
+  document.addEventListener("visibilitychange", syncGameplay);
 
   var rz;
   function scheduleLayout() {
