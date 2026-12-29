@@ -12,7 +12,25 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Verify nonogram puzzles
-        run: python3 tools/verify_puzzles.py
+        run: |
+          set +e
+          OUTPUT=$(python3 tools/verify_puzzles.py 2>&1)
+          STATUS=$?
+          echo "$OUTPUT"
+          {
+            echo "### Проверка нонограмм"
+            echo ""
+            if echo "$OUTPUT" | grep -q "|"; then
+              echo "| ID | Уровень | Размер | Заполнение | Пустые | Логика | Статус |"
+              echo "|---|---|---|---|---|---|---|"
+              echo "$OUTPUT" | grep "|" | sed 's/^/| /; s/$/ |/; s/| OK |/| ✅ OK |/; s/| FAIL |/| ❌ FAIL |/'
+            else
+              echo '```'
+              echo "$OUTPUT"
+              echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit $STATUS
 
       - name: Inject Yandex Games SDK into release index.html
         run: |
