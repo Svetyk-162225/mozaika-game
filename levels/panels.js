@@ -1,27 +1,393 @@
 (function (global) {
   "use strict";
 
+  var PANEL_TITLE = "Уютный сад";
+
   var COLORS = {
-    "a": "#F7D35C", "b": "#F4F4E9", "c": "#71899B", "d": "#DCE7EA",
-    "e": "#42697C", "f": "#285C43", "g": "#438357", "h": "#397EAA",
-    "i": "#76B7D1", "j": "#264F43", "k": "#B78A59"
+    "y": "#F5C542", // солнечно-жёлтый
+    "o": "#E88B38", // тёплый оранжевый
+    "r": "#D94E4E", // яблочно-красный / крыша / ягоды
+    "p": "#E87A90", // розовый
+    "w": "#FAF6EB", // молочно-белый
+    "g": "#4E8C57", // садовая зелень
+    "b": "#8B5A3C", // коричневое дерево
+    "t": "#C79663", // светлое дерево / стены / ножка
+    "c": "#4E8BB8", // голубой (лейка)
+    "s": "#7CC6E8", // светло-голубой (вода / блик)
+    "d": "#3B4D59"  // графит (тельце бабочки)
   };
 
-  var PANEL_ART = "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20300%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20width%3D%22300%22%20height%3D%22300%22%20fill%3D%22%23a9d8ed%22%2F%3E%3Cpath%20fill%3D%22%23c7e6f1%22%20d%3D%22M0%2056h300v83H0z%22%2F%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2242%22%20r%3D%2223%22%20fill%3D%22%23ffda65%22%2F%3E%3Cpath%20fill%3D%22%23fff9e9%22%20d%3D%22M80%2030h13v-8h24v7h15v8h14v8H70v-8h10z%20M210%2047h13v-9h22v8h14v8h17v8h-74v-8h8z%22%2F%3E%3Cpath%20fill%3D%22%23829aaa%22%20d%3D%22M0%20142l32-32%2019%2015%2037-45%2030%2029%2024-19%2038%2038%2040-48%2021%2020%2024-16%2035%2038v57H0z%22%2F%3E%3Cpath%20fill%3D%22%23536e85%22%20d%3D%22M0%20170l34-29%2022%208%2037-48%2033%2037%2026-21%2034%2031%2036-49%2029%2035%2019-16%2030%2030v49H0z%22%2F%3E%3Cpath%20fill%3D%22%23e9f1f0%22%20d%3D%22M56%20149l37-48%2033%2037-17-7-10%209-9-16-15%2017z%20M186%20148l36-49%2029%2035-14-6-10%209-9-15-13%2018z%20M32%20110l19%2015-12-4-7%207-9-9z%22%2F%3E%3Cpath%20fill%3D%22%23718d9e%22%20d%3D%22M93%20101l-3%2023%209%2016%2010-9%2017%207%2026%2029-34-9-19%2013-21-19z%20M222%2099l-4%2023%209%2015%2010-9%2014%206%2022%2032-35-14-17%2017-17-20z%22%2F%3E%3Cpath%20fill%3D%22%23477e62%22%20d%3D%22M0%20167l24-12%2030%208%2024-8%2032%2013%2031-9%2031%209%2027-9%2030%205%2035-12%2036%2010v56H0z%22%2F%3E%3Cpath%20fill%3D%22%2328604b%22%20d%3D%22M0%20179l34-8%2038%2010%2039-7%2035%209%2038-9%2035%205%2034-10%2047%2010v45H0z%22%2F%3E%3Cpath%20fill%3D%22%234d9dc1%22%20d%3D%22M0%20205l45-5%2041%206%2037-8%2037%205%2036-6%2044%205%2030-7%2030%204v101H0z%22%2F%3E%3Cpath%20fill%3D%22%2379bed3%22%20d%3D%22M0%20222h60v3H0z%20M87%20213h59v3H87z%20M171%20226h85v3h-85z%20M225%20211h60v3h-60z%20M30%20244h79v4H30z%20M130%20256h82v3h-82z%20M209%20241h64v3h-64z%20M54%20277h82v4H54z%20M183%20282h88v4h-88z%22%2F%3E%3Cpath%20fill%3D%22%23315d43%22%20d%3D%22M0%20190l18%207%2020%2021%2013%2022%2021%2015%2018%2026%2020%2019H0z%20M300%20191l-20%2014-13%2023-19%2017-11%2020-26%2035h89z%22%2F%3E%3Cpath%20fill%3D%22%23548557%22%20d%3D%22M0%20215l24%207%2016%2023%2023%2012%2013%2022%2022%2021H0z%20M300%20215l-22%2012-15%2025-22%2017-18%2031h77z%22%2F%3E%3Cg%20fill%3D%22%23194e3c%22%3E%3Cpath%20d%3D%22M12%20140l-12%2029h7l-7%2017h9l-9%2017h26l-9-17h9l-8-17h6z%20M37%20159l-10%2023h6l-9%2017h8l-10%2018h31l-9-18h7l-9-17h6z%20M65%20175l-8%2020h5l-8%2014h6l-8%2015h27l-8-15h6l-8-14h5z%20M280%20143l-12%2029h7l-10%2019h8l-10%2018h34l-10-18h8l-9-19h6z%20M253%20168l-9%2022h5l-8%2016h6l-9%2016h29l-9-16h6l-8-16h5z%22%2F%3E%3C%2Fg%3E%3Cpath%20fill%3D%22%23a7a778%22%20d%3D%22M0%20270l23%203%2022%2011%2025%2016H0z%20M300%20267l-23%208-17%2013-13%2012h53z%22%2F%3E%3C%2Fsvg%3E";
+  var PANEL_SVG = [
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">',
+    '<defs>',
+      '<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">',
+        '<stop offset="0%" stop-color="#8FD0EE"/>',
+        '<stop offset="60%" stop-color="#CBEAF7"/>',
+        '<stop offset="100%" stop-color="#E5F4E6"/>',
+      '</linearGradient>',
+      '<linearGradient id="meadow" x1="0" y1="0" x2="0" y2="1">',
+        '<stop offset="0%" stop-color="#7BBF6B"/>',
+        '<stop offset="100%" stop-color="#4A8A50"/>',
+      '</linearGradient>',
+      '<pattern id="mosaic" width="10" height="10" patternUnits="userSpaceOnUse">',
+        '<path d="M10 0H0V10" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="0.9"/>',
+        '<path d="M0 10H10V0" fill="none" stroke="rgba(42,35,28,0.16)" stroke-width="0.9"/>',
+      '</pattern>',
+    '</defs>',
+
+    // Небо и дальние холмы
+    '<rect width="300" height="300" fill="url(#sky)"/>',
+    '<path d="M0 148 Q75 124 155 142 T300 134 V300 H0 Z" fill="#95C97F"/>',
+    '<path d="M0 162 Q100 148 200 160 T300 154 V300 H0 Z" fill="url(#meadow)"/>',
+
+    // Сектор 1 (верх слева): Солнышко
+    '<circle cx="46" cy="46" r="34" fill="#FFF0A8" opacity="0.55"/>',
+    '<g stroke="#F09A3A" stroke-width="4" stroke-linecap="round">',
+      '<line x1="46" y1="10" x2="46" y2="18"/>',
+      '<line x1="46" y1="74" x2="46" y2="82"/>',
+      '<line x1="10" y1="46" x2="18" y2="46"/>',
+      '<line x1="74" y1="46" x2="82" y2="46"/>',
+      '<line x1="20" y1="20" x2="26" y2="26"/>',
+      '<line x1="66" y1="66" x2="72" y2="72"/>',
+      '<line x1="72" y1="20" x2="66" y2="26"/>',
+      '<line x1="26" y1="66" x2="20" y2="72"/>',
+    '</g>',
+    '<circle cx="46" cy="46" r="20" fill="#FAD24B"/>',
+    '<circle cx="40" cy="40" r="6" fill="#FFF4B8" opacity="0.65"/>',
+
+    // Облака (плавный переход между 1 и 2 сектором)
+    '<g fill="#FFFDF6" opacity="0.9">',
+      '<circle cx="96" cy="34" r="11"/><circle cx="110" cy="30" r="14"/><circle cx="126" cy="34" r="10"/>',
+      '<rect x="94" y="34" width="34" height="10" rx="5"/>',
+      '<circle cx="164" cy="24" r="9"/><circle cx="176" cy="22" r="11"/><circle cx="188" cy="26" r="8"/>',
+      '<rect x="162" y="25" width="28" height="8" rx="4"/>',
+    '</g>',
+
+    // Сектор 2 (верх центр): Бабочка
+    '<g transform="translate(150,64)">',
+      '<ellipse cx="-15" cy="-8" rx="14" ry="11" transform="rotate(-20 -15 -8)" fill="#EC8B37"/>',
+      '<ellipse cx="15" cy="-8" rx="14" ry="11" transform="rotate(20 15 -8)" fill="#EC8B37"/>',
+      '<circle cx="-15" cy="-8" r="5" fill="#F8D254"/>',
+      '<circle cx="15" cy="-8" r="5" fill="#F8D254"/>',
+      '<ellipse cx="-11" cy="8" rx="10" ry="8" transform="rotate(15 -11 8)" fill="#E77B90"/>',
+      '<ellipse cx="11" cy="8" rx="10" ry="8" transform="rotate(-15 11 8)" fill="#E77B90"/>',
+      '<rect x="-3" y="-12" width="6" height="26" rx="3" fill="#3B4D59"/>',
+      '<path d="M-2 -11 Q-8 -21 -12 -20 M2 -11 Q8 -21 12 -20" fill="none" stroke="#3B4D59" stroke-width="2" stroke-linecap="round"/>',
+    '</g>',
+
+    // Сектор 6 (фон): Ствол и ветка яблони
+    '<path d="M244 102 Q252 162 240 232 H274 Q264 162 268 102 Z" fill="#7C5035"/>',
+    '<path d="M246 138 Q226 134 210 144" fill="none" stroke="#7C5035" stroke-width="8" stroke-linecap="round"/>',
+    '<path d="M254 128 V218 M262 142 V222" stroke="#623D27" stroke-width="2" opacity="0.5"/>',
+
+    // Сектор 3 (верх справа): Крона яблони и яблоки
+    '<g>',
+      '<circle cx="222" cy="56" r="34" fill="#3E7C48"/>',
+      '<circle cx="262" cy="44" r="42" fill="#4C9154"/>',
+      '<circle cx="290" cy="74" r="34" fill="#3E7C48"/>',
+      '<circle cx="246" cy="82" r="34" fill="#5BA460"/>',
+      '<circle cx="212" cy="88" r="22" fill="#5BA460"/>',
+      '<g fill="#D94545">',
+        '<circle cx="224" cy="46" r="8"/><circle cx="264" cy="34" r="9"/>',
+        '<circle cx="282" cy="68" r="8"/><circle cx="244" cy="76" r="9"/>',
+        '<circle cx="214" cy="82" r="7"/>',
+      '</g>',
+      '<g fill="#FFF5E6" opacity="0.7">',
+        '<circle cx="221" cy="43" r="2.2"/><circle cx="261" cy="31" r="2.5"/>',
+        '<circle cx="279" cy="65" r="2.2"/><circle cx="241" cy="73" r="2.5"/>',
+        '<circle cx="212" cy="80" r="2"/>',
+      '</g>',
+    '</g>',
+
+    // Сектор 5 и 8 (центр и низ центр): Садовая дорожка
+    '<path d="M72 192 Q132 194 146 232 T138 300 H196 Q194 234 164 190 Q144 166 106 168 Z" fill="#DEC69E"/>',
+    '<g fill="#C9AD81" opacity="0.75">',
+      '<ellipse cx="122" cy="182" rx="12" ry="5"/>',
+      '<ellipse cx="150" cy="208" rx="14" ry="6"/>',
+      '<ellipse cx="164" cy="242" rx="16" ry="7"/>',
+      '<ellipse cx="166" cy="278" rx="18" ry="8"/>',
+    '</g>',
+
+    // Сектор 4 (середина слева): Уютный домик и заборчик
+    '<g>',
+      '<g fill="#E7D3B0" stroke="#B69365" stroke-width="1">',
+        '<rect x="86" y="162" width="6" height="24" rx="1"/>',
+        '<rect x="95" y="162" width="6" height="24" rx="1"/>',
+        '<rect x="104" y="162" width="6" height="24" rx="1"/>',
+        '<rect x="84" y="169" width="28" height="3"/>',
+        '<rect x="84" y="179" width="28" height="3"/>',
+      '</g>',
+      '<rect x="65" y="104" width="12" height="24" fill="#8B5A3C"/>',
+      '<circle cx="72" cy="96" r="5" fill="#FFFDF6" opacity="0.75"/>',
+      '<circle cx="79" cy="88" r="7" fill="#FFFDF6" opacity="0.6"/>',
+      '<rect x="16" y="138" width="68" height="54" fill="#EBD0A4"/>',
+      '<polygon points="8,142 50,104 92,142" fill="#CA4C3E"/>',
+      '<polygon points="14,140 50,109 86,140" fill="#D95B4B"/>',
+      '<rect x="24" y="150" width="20" height="20" fill="#8ED0EE" stroke="#7D4F32" stroke-width="2.5"/>',
+      '<line x1="34" y1="150" x2="34" y2="170" stroke="#7D4F32" stroke-width="2"/>',
+      '<line x1="24" y1="160" x2="44" y2="160" stroke="#7D4F32" stroke-width="2"/>',
+      '<rect x="54" y="152" width="20" height="40" rx="2" fill="#8B5A3C"/>',
+      '<circle cx="69" cy="173" r="2.2" fill="#F5C542"/>',
+    '</g>',
+
+    // Сектор 5 (центр): Лейка
+    '<g transform="translate(132,140)">',
+      '<path d="M12 10 Q24 -6 36 10" fill="none" stroke="#3D749E" stroke-width="4" stroke-linecap="round"/>',
+      '<path d="M36 14 Q48 16 48 28 Q48 38 36 38" fill="none" stroke="#3D749E" stroke-width="4" stroke-linecap="round"/>',
+      '<path d="M10 34 L-12 16" stroke="#4E8BB8" stroke-width="6" stroke-linecap="round"/>',
+      '<ellipse cx="-14" cy="14" rx="4" ry="7" transform="rotate(-38 -14 14)" fill="#7CC6E8"/>',
+      '<rect x="8" y="10" width="30" height="32" rx="4" fill="#4E8BB8"/>',
+      '<rect x="13" y="15" width="5" height="20" rx="2" fill="#7CC6E8" opacity="0.65"/>',
+      '<circle cx="-18" cy="28" r="2.5" fill="#7CC6E8"/>',
+      '<circle cx="-12" cy="36" r="2.2" fill="#7CC6E8"/>',
+    '</g>',
+
+    // Сектор 6 (середина справа): Скворечник
+    '<g transform="translate(212,134)">',
+      '<rect x="6" y="18" width="28" height="32" rx="2" fill="#D5A670"/>',
+      '<polygon points="0,20 20,2 40,20" fill="#CA4C3E"/>',
+      '<circle cx="20" cy="30" r="6" fill="#3B2B22"/>',
+      '<rect x="15" y="40" width="10" height="3" rx="1.5" fill="#7C5035"/>',
+    '</g>',
+
+    // Сектор 7 (низ слева): Клумба с ромашками
+    '<g>',
+      '<path d="M0 248 Q45 232 98 252 V300 H0 Z" fill="#3E7C48"/>',
+      '<path d="M48 295 V248 M22 296 Q24 278 22 268 M78 296 Q76 280 78 268" stroke="#64A862" stroke-width="3" fill="none"/>',
+      '<g transform="translate(48,244)">',
+        '<ellipse cx="0" cy="-14" rx="5" ry="9" fill="#FAF6EB"/>',
+        '<ellipse cx="0" cy="14" rx="5" ry="9" fill="#FAF6EB"/>',
+        '<ellipse cx="-14" cy="0" rx="9" ry="5" fill="#FAF6EB"/>',
+        '<ellipse cx="14" cy="0" rx="9" ry="5" fill="#FAF6EB"/>',
+        '<ellipse cx="-10" cy="-10" rx="6" ry="6" fill="#FAF6EB"/>',
+        '<ellipse cx="10" cy="-10" rx="6" ry="6" fill="#FAF6EB"/>',
+        '<ellipse cx="-10" cy="10" rx="6" ry="6" fill="#FAF6EB"/>',
+        '<ellipse cx="10" cy="10" rx="6" ry="6" fill="#FAF6EB"/>',
+        '<circle cx="0" cy="0" r="8" fill="#F5C542"/>',
+      '</g>',
+      '<g transform="translate(22,266) scale(0.62)">',
+        '<circle cx="0" cy="-12" r="6" fill="#FAF6EB"/><circle cx="0" cy="12" r="6" fill="#FAF6EB"/>',
+        '<circle cx="-12" cy="0" r="6" fill="#FAF6EB"/><circle cx="12" cy="0" r="6" fill="#FAF6EB"/>',
+        '<circle cx="0" cy="0" r="7" fill="#F5C542"/>',
+      '</g>',
+      '<g transform="translate(78,268) scale(0.62)">',
+        '<circle cx="0" cy="-12" r="6" fill="#FAF6EB"/><circle cx="0" cy="12" r="6" fill="#FAF6EB"/>',
+        '<circle cx="-12" cy="0" r="6" fill="#FAF6EB"/><circle cx="12" cy="0" r="6" fill="#FAF6EB"/>',
+        '<circle cx="0" cy="0" r="7" fill="#F5C542"/>',
+      '</g>',
+    '</g>',
+
+    // Сектор 8 (низ центр): Клубника у дорожки
+    '<g>',
+      '<circle cx="118" cy="264" r="18" fill="#3D7B47"/>',
+      '<circle cx="132" cy="276" r="16" fill="#4E8F56"/>',
+      '<circle cx="192" cy="260" r="16" fill="#3D7B47"/>',
+      '<g transform="translate(120,262)">',
+        '<path d="M0 -8 C10 -8 12 4 0 14 C-12 4 -10 -8 0 -8 Z" fill="#D93E45"/>',
+        '<path d="M-7 -8 L0 -4 L7 -8 L3 -11 L0 -8 L-3 -11 Z" fill="#64A862"/>',
+        '<circle cx="-3" cy="0" r="1.2" fill="#F8DE7E"/><circle cx="3" cy="1" r="1.2" fill="#F8DE7E"/><circle cx="0" cy="6" r="1.2" fill="#F8DE7E"/>',
+      '</g>',
+      '<g transform="translate(142,276) scale(0.85)">',
+        '<path d="M0 -8 C10 -8 12 4 0 14 C-12 4 -10 -8 0 -8 Z" fill="#D93E45"/>',
+        '<path d="M-7 -8 L0 -4 L7 -8 Z" fill="#64A862"/>',
+        '<circle cx="-3" cy="0" r="1.2" fill="#F8DE7E"/><circle cx="3" cy="2" r="1.2" fill="#F8DE7E"/>',
+      '</g>',
+      '<g transform="translate(190,260) scale(0.85)">',
+        '<path d="M0 -8 C10 -8 12 4 0 14 C-12 4 -10 -8 0 -8 Z" fill="#D93E45"/>',
+        '<path d="M-7 -8 L0 -4 L7 -8 Z" fill="#64A862"/>',
+        '<circle cx="-2" cy="1" r="1.2" fill="#F8DE7E"/><circle cx="3" cy="2" r="1.2" fill="#F8DE7E"/>',
+      '</g>',
+    '</g>',
+
+    // Сектор 9 (низ справа): Грибок под яблоней
+    '<g>',
+      '<path d="M204 256 Q254 242 300 256 V300 H204 Z" fill="#3E7C48"/>',
+      '<path d="M245 256 L242 284 Q256 288 268 284 L265 256 Z" fill="#F4E5C8"/>',
+      '<path d="M228 258 C228 232 282 232 282 258 Z" fill="#D6453D"/>',
+      '<circle cx="242" cy="246" r="3.5" fill="#FFFDF5"/>',
+      '<circle cx="256" cy="240" r="4" fill="#FFFDF5"/>',
+      '<circle cx="268" cy="248" r="3.2" fill="#FFFDF5"/>',
+      '<rect x="220" y="272" width="8" height="14" rx="2" fill="#F4E5C8"/>',
+      '<path d="M212 274 C212 262 236 262 236 274 Z" fill="#D6453D"/>',
+      '<circle cx="222" cy="268" r="2" fill="#FFFDF5"/>',
+      '<circle cx="229" cy="270" r="1.8" fill="#FFFDF5"/>',
+      '<path d="M236 286 L232 274 M272 286 L278 274 M286 288 L290 276" stroke="#6DB367" stroke-width="3" stroke-linecap="round"/>',
+    '</g>',
+
+    // Керамическая мозаичная сетка (шаг 10x10 — совпадает с секторами 100x100)
+    '<rect width="300" height="300" fill="url(#mosaic)"/>',
+    '</svg>'
+  ].join("");
+
+  var PANEL_ART = "data:image/svg+xml," + encodeURIComponent(PANEL_SVG);
 
   var PUZZLES = [
-    {"id": "mountain-v3-1", "size": "10×10", "name": "Горы · 1", "bg": "#B9DFF1", "rows": ["..........", "..........", "....aa....", "...aaaa...", "..aaaaaa..", "..aaaaaa..", "...aaaa...", "....aa....", "..........", "........d."], "d": 0},
-    {"id": "mountain-v3-2", "size": "10×10", "name": "Горы · 2", "bg": "#B9DFF1", "rows": ["..........", "..........", "..........", "..bbb.....", "bbbbbbb...", "bbbbbbbb..", "..........", "......d...", ".....ddd..", "....ddddd."], "d": 0},
-    {"id": "mountain-v3-3", "size": "10×10", "name": "Горы · 3", "bg": "#B9DFF1", "rows": ["..........", "..........", "..........", "..........", "..........", "....bbb...", "..bbbbbbb.", "..bbbbbbbb", ".....d....", "....ddd..."], "d": 0},
-    {"id": "mountain-v3-4", "size": "10×10", "name": "Горы · 4", "bg": "#71899B", "rows": [".......ddd", "......dddd", "......dd.d", "......d.e.", ".......eee", "f......eee", "f..f...eee", "fg.f...eee", "fgffg.feee", "fgffg.feee"], "d": 1},
-    {"id": "mountain-v3-5", "size": "10×10", "name": "Горы · 5", "bg": "#71899B", "rows": ["....dd.dd.", "d...d.e.d.", "d....ee...", "d...eee...", "....eee...", "....eee...", "....eee...", "....eee...", "....eee...", "....eee..."], "d": 1},
-    {"id": "mountain-v3-6", "size": "10×10", "name": "Горы · 6", "bg": "#71899B", "rows": ["...ddddd..", "...dd.dd..", "...d...d..", "..........", "...e.....f", "..ee..f.ef", ".eee..f.ff", ".eef.ffgff", ".eef.fffff", ".effffffff"], "d": 1},
-    {"id": "mountain-v3-7", "size": "10×10", "name": "Горы · 7", "bg": "#397EAA", "rows": ["ffffgffgfg", "ffffgffgfg", "fffffffggg", "fffffffgg.", "gffgfiiiii", "ffgf......", "fgf.......", "gfiiiiiiii", "f.........", ".......iii"], "d": 2},
-    {"id": "mountain-v3-8", "size": "10×10", "name": "Горы · 8", "bg": "#397EAA", "rows": ["cgfggefggg", "ggfgggfggg", "ggfgggfggg", "..........", "iiiiiiiiii", "iiiiiii...", "..........", "iiiiiiiiii", "..........", "iiii......"], "d": 1},
-    {"id": "mountain-v3-9", "size": "10×10", "name": "Горы · 9", "bg": "#397EAA", "rows": ["cgffffffff", "ffffffffff", "ffffffffff", "ffffffffff", "iiiigffgff", ".....fgffg", "......ffgf", "iiiiiiigff", "........fg", ".........f"], "d": 1}
+    {
+      "id": "garden-v1-1",
+      "size": "5×5",
+      "name": "Солнышко",
+      "bg": "#D9EFF8",
+      "rows": [
+        "o.o.o",
+        ".yyy.",
+        "oyyyo",
+        ".yyy.",
+        "o.o.o"
+      ],
+      "d": 0
+    },
+    {
+      "id": "garden-v1-2",
+      "size": "8×8",
+      "name": "Бабочка",
+      "bg": "#D9EFF8",
+      "rows": [
+        "..d..d..",
+        "oo.dd.oo",
+        "oyoddoyo",
+        ".ooddoo.",
+        "..oddo..",
+        ".ppddpp.",
+        ".p.dd.p.",
+        "..p..p.."
+      ],
+      "d": 0
+    },
+    {
+      "id": "garden-v1-3",
+      "size": "8×8",
+      "name": "Яблоко",
+      "bg": "#D9EFF8",
+      "rows": [
+        "....b.gg",
+        "...b.ggg",
+        ".rr.rr..",
+        "rrwrrrr.",
+        "rrrrrrr.",
+        "rrrrrrr.",
+        ".rrrrr..",
+        "..rrr..."
+      ],
+      "d": 0
+    },
+    {
+      "id": "garden-v1-4",
+      "size": "10×10",
+      "name": "Домик",
+      "bg": "#EBF3F7",
+      "rows": [
+        "....rr.b..",
+        "...rrrrb..",
+        "..rrrrrr..",
+        ".rrrrrrrr.",
+        "rrrrrrrrrr",
+        ".tttttttt.",
+        ".t..tt..t.",
+        ".t..tt..t.",
+        ".ttttt..t.",
+        "gttttt..tg"
+      ],
+      "d": 1
+    },
+    {
+      "id": "garden-v1-5",
+      "size": "10×10",
+      "name": "Лейка",
+      "bg": "#EBF4FA",
+      "rows": [
+        ".....ccc..",
+        "....c...c.",
+        "sc..cccc..",
+        "ccc.csccc.",
+        "..c.cscc.c",
+        "..cccccc.c",
+        "s..ccccc.c",
+        "s..ccccccc",
+        "....cccc..",
+        ".s..cccc.."
+      ],
+      "d": 1
+    },
+    {
+      "id": "garden-v1-6",
+      "size": "10×10",
+      "name": "Скворечник",
+      "bg": "#E8F3E8",
+      "rows": [
+        "....rr....",
+        "...rrrr...",
+        "..rrrrrr..",
+        ".rrrrrrrr.",
+        "rrttttttrr",
+        "..tt..tt..",
+        "..tt..tt..",
+        "..tttttt..",
+        ".bbttttbb.",
+        "....bb...."
+      ],
+      "d": 1
+    },
+    {
+      "id": "garden-v1-7",
+      "size": "10×10",
+      "name": "Ромашка",
+      "bg": "#CBE4EE",
+      "rows": [
+        "....ww....",
+        ".ww.ww.ww.",
+        ".wwwyywww.",
+        "ww.wyyw.ww",
+        ".wwwyywww.",
+        ".ww.ww.ww.",
+        "....gg....",
+        ".gg.gg.gg.",
+        "..gggggg..",
+        "....gg...."
+      ],
+      "d": 1
+    },
+    {
+      "id": "garden-v1-8",
+      "size": "10×10",
+      "name": "Клубника",
+      "bg": "#FAF2E1",
+      "rows": [
+        "....gg....",
+        "..gggggg..",
+        ".g.rggr.g.",
+        "rrrrrrrrrr",
+        "rr.rrrr.rr",
+        "rrrrrrrrrr",
+        ".rrr..rrr.",
+        "..rrrrrr..",
+        "...rrrr...",
+        "....rr...."
+      ],
+      "d": 2
+    },
+    {
+      "id": "garden-v1-9",
+      "size": "10×10",
+      "name": "Грибок",
+      "bg": "#EBF3E6",
+      "rows": [
+        "...rrrr...",
+        "..rrrrrr..",
+        ".rr.rr.rr.",
+        "rrrrrrrrrr",
+        "r.rrrrrr.r",
+        "rrrrrrrrrr",
+        "....tt....",
+        "...tttt...",
+        ".g.tttt.g.",
+        ".ggttttgg."
+      ],
+      "d": 2
+    }
   ];
 
   global.MOZAIKA_DATA = {
+    PANEL_TITLE: PANEL_TITLE,
     COLORS: COLORS,
     PANEL_ART: PANEL_ART,
     PUZZLES: PUZZLES
