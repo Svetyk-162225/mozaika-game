@@ -1,0 +1,23 @@
+name: Build Yandex Games ZIP
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pack release archive
+        run: |
+          zip -r mozaika-release.zip . \
+            -x ".git/*" ".github/*" "tools/*" "docs/*" "*.md"
+
+      - name: Upload ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mozaika-yandex-build
+          path: mozaika-release.zip
