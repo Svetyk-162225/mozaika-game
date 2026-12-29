@@ -4,12 +4,19 @@ import sys
 from pathlib import Path
 
 text = Path("levels/panels.js").read_text(encoding="utf-8")
-m = re.search(r"var\s+PUZZLES\s*=\s*(\[.*?\]);", text, re.S)
-if not m:
-    print("ERROR: PUZZLES array not found in levels/panels.js")
-    sys.exit(1)
 
-puzzles = json.loads(m.group(1))
+puzzles = []
+m_sets = re.search(r"var\s+PUZZLE_SETS\s*=\s*(\{.*?\});", text, re.S)
+if m_sets:
+    sets = json.loads(m_sets.group(1))
+    for group in sets.values():
+        puzzles.extend(group)
+else:
+    m_arr = re.search(r"var\s+PUZZLES\s*=\s*(\[.*?\]);", text, re.S)
+    if not m_arr:
+        print("ERROR: PUZZLE_SETS or PUZZLES not found in levels/panels.js")
+        sys.exit(1)
+    puzzles = json.loads(m_arr.group(1))
 
 
 def clues(line):
@@ -94,6 +101,6 @@ for p in puzzles:
     status = "OK" if (exact and empty == 0) else "FAIL"
     if status != "OK":
         ok = False
-    print(f"{p['id']:12} | {p['name']:12} | {w}x{h} | {dens:5.1f}% | empty={empty} | logic_unique={exact} | {status}")
+    print(f"{p['id']:13} | {p['name']:12} | {w}x{h} | {dens:5.1f}% | empty={empty} | logic_unique={exact} | {status}")
 
 sys.exit(0 if ok else 1)
