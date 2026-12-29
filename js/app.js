@@ -3,6 +3,7 @@
 
   var DATA = window.MOZAIKA_DATA;
   var SDK = window.MOZAIKA_SDK;
+  var PANEL_TITLE = DATA.PANEL_TITLE || "Картина";
   var COLORS = DATA.COLORS;
   var PANEL_ART = DATA.PANEL_ART;
   var PUZZLES = DATA.PUZZLES;
@@ -21,7 +22,16 @@
   var baseCell = 24, zoom = 1, maxZoom = 1, cell = 24, tx = 0, ty = 0, visW = 0, visH = 0;
   var rowBand, colBand;
   var pointers = new Map(), stroke = null, pinch = null, waitAllUp = false;
-  var resetArmed = 0, panelResetArmed = 0, justOpenedIndex = -1, panelAutoTimer = null;
+  var resetArmed = 0, resetTimer = null, panelResetArmed = 0, panelResetTimer = null;
+  var justOpenedIndex = -1, panelAutoTimer = null;
+
+  function applyPanelTitle() {
+    document.title = "Мозаика — " + PANEL_TITLE;
+    var pt = $("panelTitle");
+    if (pt) pt.textContent = PANEL_TITLE;
+    var pb = $("panelBanner");
+    if (pb) pb.textContent = "Картина «" + PANEL_TITLE + "» собрана целиком!";
+  }
 
   function store(key, val) {
     return SDK.store(key, val);
@@ -554,10 +564,14 @@
   });
   resetBtn.addEventListener("click", function () {
     var now = Date.now();
+    clearTimeout(resetTimer);
     if (now - resetArmed > 3000) {
       resetArmed = now;
       resetBtn.textContent = "Точно стереть?";
-      setTimeout(function () { resetBtn.textContent = "Начать заново"; }, 3000);
+      resetTimer = setTimeout(function () {
+        resetArmed = 0;
+        resetBtn.textContent = "Начать заново";
+      }, 3000);
       return;
     }
     resetArmed = 0;
@@ -631,10 +645,14 @@
   var resetPanelBtn = $("resetPanelBtn");
   resetPanelBtn.addEventListener("click", function () {
     var now = Date.now();
+    clearTimeout(panelResetTimer);
     if (now - panelResetArmed > 3000) {
       panelResetArmed = now;
       resetPanelBtn.textContent = "Точно сбросить всё?";
-      setTimeout(function () { resetPanelBtn.textContent = "Сбросить картину"; }, 3000);
+      panelResetTimer = setTimeout(function () {
+        panelResetArmed = 0;
+        resetPanelBtn.textContent = "Сбросить картину";
+      }, 3000);
       return;
     }
     panelResetArmed = 0;
@@ -714,6 +732,8 @@
     var areaObserver = new ResizeObserver(scheduleLayout);
     areaObserver.observe(area);
   }
+
+  applyPanelTitle();
 
   SDK.init().then(function () {
     if (store("auto") === "0") autoChk.checked = false;
