@@ -3,10 +3,15 @@
 
   var DATA = window.MOZAIKA_DATA;
   var SDK = window.MOZAIKA_SDK;
-  var PANEL_TITLE = DATA.PANEL_TITLE || "Картина";
   var COLORS = DATA.COLORS;
-  var PANEL_ART = DATA.PANEL_ART;
-  var PUZZLES = DATA.PUZZLES;
+  var PANELS = DATA.PANELS || [
+    {
+      id: "default",
+      title: DATA.PANEL_TITLE || "Картина",
+      art: DATA.PANEL_ART,
+      puzzles: DATA.PUZZLES
+    }
+  ];
 
   var EDGE = 2;
   var AD_COOLDOWN_MS = 180000; // не чаще раза в 3 минуты
@@ -19,40 +24,56 @@
   var menu = $("menu"), menuBody = $("menuBody"), panel = $("panel"), helpDlg = $("help");
   var bandR = -1, bandC = -1, shown = [], winRect = null, live = 1, pan = null;
 
+  var panelIndex = 0, viewPanelIndex = 0, pIndex = 0;
   var P, N, sol, rowCl, colCl, cells, cellEls, rcEls, ccEls, baseCls;
-  var undo = [], mode = "fill", solved = false, pIndex = 0;
+  var undo = [], mode = "fill", solved = false;
   var baseCell = 24, zoom = 1, maxZoom = 1, cell = 24, tx = 0, ty = 0, visW = 0, visH = 0;
   var rowBand, colBand;
   var pointers = new Map(), stroke = null, pinch = null, waitAllUp = false;
   var resetArmed = 0, resetTimer = null, panelResetArmed = 0, panelResetTimer = null;
-  var justOpenedIndex = -1, panelAutoTimer = null;
+  var justOpenedPanel = -1, justOpenedIndex = -1, panelAutoTimer = null;
   var lastAdTime = 0, adBusy = false, hintFlashTimer = null;
 
   // Блокируем контекстное меню по всей странице (требование Яндекс Игр)
   document.addEventListener("contextmenu", function (e) { e.preventDefault(); });
 
-  function applyPanelTitle() {
-    document.title = "Мозаика — " + PANEL_TITLE;
-    var pt = $("panelTitle");
-    if (pt) pt.textContent = PANEL_TITLE;
-    var pb = $("panelBanner");
-    if (pb) pb.textContent = "Картина «" + PANEL_TITLE + "» собрана целиком!";
-  }
+  function curPanel() { return PANELS[panelIndex]; }
+  function curPuzzles() { return PANELS[panelIndex].puzzles; }
 
   function store(key, val) {
     return SDK.store(key, val);
   }
 
   function isDone(p) { return store("done_" + p.id) === "1"; }
-  function doneCount() {
-    var c = 0;
-    for (var i = 0; i < PUZZLES.length; i++) if (isDone(PUZZLES[i])) c++;
+  function doneCountOf(pan) {
+    var c = 0, list = pan.puzzles;
+    for (var i = 0; i < list.length; i++) if (isDone(list[i])) c++;
     return c;
   }
+  function totalDoneCount() {
+    var c = 0;
+    for (var i = 0; i < PANELS.length; i++) c += doneCountOf(PANELS[i]);
+    return c;
+  }
+  function nextPanelWithUnsolved() {
+    for (var step = 1; step < PANELS.length; step++) {
+      var idx = (panelIndex + step) % PANELS.length;
+      if (doneCountOf(PANELS[idx]) < PANELS[idx].puzzles.length) return idx;
+    }
+    return -1;
+  }
+  function firstUnsolvedIn(pIdx) {
+    var list = PANELS[pIdx].puzzles;
+    for (var i = 0; i < list.length; i++) if (!isDone(list[i])) return i;
+    return 0;
+  }
+
   function updatePanelBtn() {
-    var c = doneCount();
-    panelBtn.textContent = "Картина " + c + "/" + PUZZLES.length;
-    panelBtn.classList.toggle("ready", c === PUZZLES.length);
+    var panObj = curPanel();
+    var c = doneCountOf(panObj);
+    var total = panObj.puzzles.length;
+    panelBtn.textContent = "Картина " + c + "/" + total;
+    panelBtn.classList.toggle("ready", c === total);
   }
   function hasFreeHint() {
     return P && store("hint_used_" + P.id) !== "1";
@@ -111,11 +132,17 @@
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 
   /* ---------- загрузка головоломки ---------- */
-  function load(index) {
+  function load(panIdx, index) {
+    if (index === undefined) {
+      index = panIdx;
+      panIdx = panelIndex;
+    }
     clearTimeout(panelAutoTimer);
     clearTimeout(hintFlashTimer);
-    pIndex = index;
-    P = PUZZLES[index];
+    panelIndex = clamp(panIdx, 0, PANELS.length - 1);
+    var list = curPuzzles();
+    pIndex = clamp(index, 0, list.length - 1);
+    P = list[pIndex];
     N = P.rows.length;
     sol = P.rows.map(function (r) { return r.split(""); });
     rowCl = sol.map(function (r) { return lineClue(function (i) { return r[i] !== "."; }, N); });
@@ -131,7 +158,9 @@
     undo = [];
     solved = false;
     zoom = 1; tx = 0; ty = 0;
-    store("last", String(index));
+    store("last_panel", String(panelIndex));
+    store("last_" + curPanel().id, String(pIndex));
+    document.title = "Мозаика — " + curPanel().title;
     build();
     layout();
     refresh(false);
@@ -349,9 +378,10 @@
     if (solved !== wasSolved) syncGameplay();
 
     if (fromMove && ok && !wasSolved) {
+      justOpenedPanel = panelIndex;
       justOpenedIndex = pIndex;
-      if (doneCount() === PUZZLES.length) {
-        panelAutoTimer = setTimeout(function () { openPanel(); }, 950);
+      if (doneCountOf(curPanel()) === curPuzzles().length) {
+        panelAutoTimer = setTimeout(function () { openPanel(panelIndex); }, 950);
       }
     }
   }
@@ -360,20 +390,22 @@
     for (var i = 0; i < cells.length; i++) s += norm(cells[i]);
     store(P.id, s);
   }
-  function goToNextLevel() {
-    var nextIdx = nextInPath();
+  function transitionWithAd(panIdx, lvIdx) {
     var now = Date.now();
-    if (doneCount() >= 2 && now - lastAdTime >= AD_COOLDOWN_MS && !adBusy) {
+    if (totalDoneCount() >= 2 && now - lastAdTime >= AD_COOLDOWN_MS && !adBusy) {
       adBusy = true;
       updateHintBtn();
       SDK.showInterstitial(function () {
         adBusy = false;
         lastAdTime = Date.now();
-        load(nextIdx);
+        load(panIdx, lvIdx);
       });
       return;
     }
-    load(nextIdx);
+    load(panIdx, lvIdx);
+  }
+  function goToNextLevel() {
+    transitionWithAd(panelIndex, nextInPath());
   }
   function showStatus(text) {
     statusEl.textContent = "";
@@ -382,23 +414,36 @@
       st.textContent = "Собрано: " + P.name;
       statusEl.appendChild(st);
 
-      var cnt = doneCount();
+      var list = curPuzzles();
+      var cnt = doneCountOf(curPanel());
       var bp = document.createElement("button");
       bp.type = "button";
-      bp.className = cnt === PUZZLES.length ? "" : "sec";
-      bp.textContent = cnt === PUZZLES.length ? "Смотреть картину" : "К картине (" + cnt + "/" + PUZZLES.length + ")";
+      bp.className = cnt === list.length ? "" : "sec";
+      bp.textContent = cnt === list.length ? "Смотреть картину" : "К картине (" + cnt + "/" + list.length + ")";
       bp.addEventListener("click", function () {
+        justOpenedPanel = panelIndex;
         justOpenedIndex = pIndex;
-        openPanel();
+        openPanel(panelIndex);
       });
       statusEl.appendChild(bp);
 
-      if (cnt < PUZZLES.length) {
+      if (cnt < list.length) {
         var b = document.createElement("button");
         b.type = "button";
         b.textContent = "Следующий";
         b.addEventListener("click", goToNextLevel);
         statusEl.appendChild(b);
+      } else {
+        var nextPan = nextPanelWithUnsolved();
+        if (nextPan >= 0) {
+          var bn = document.createElement("button");
+          bn.type = "button";
+          bn.textContent = "Следующая картина";
+          bn.addEventListener("click", function () {
+            transitionWithAd(nextPan, firstUnsolvedIn(nextPan));
+          });
+          statusEl.appendChild(bn);
+        }
       }
       return;
     }
@@ -442,7 +487,6 @@
     var r, c, i, want, cur;
     var target = null;
 
-    // 1. Сначала ищем и исправляем явную ошибку (лишняя закраска или неверный крестик)
     for (r = 0; r < N && !target; r++) {
       for (c = 0; c < N; c++) {
         i = r * N + c;
@@ -459,7 +503,6 @@
       }
     }
 
-    // 2. Если ошибок нет — открываем незакрашенную клетку решения
     if (!target) {
       var candidates = [];
       for (r = 0; r < N; r++) {
@@ -742,69 +785,104 @@
     store(P.id, null);
     store("done_" + P.id, null);
     store("hint_used_" + P.id, null);
-    load(pIndex);
+    load(panelIndex, pIndex);
   });
   $("helpBtn").addEventListener("click", function () {
     if (helpDlg.showModal) helpDlg.showModal(); else helpDlg.setAttribute("open", "");
     syncGameplay();
   });
 
-  var PATH = (function () {
-    var out = [];
-    for (var i = 0; i < PUZZLES.length; i++) out.push(i);
-    return out;
-  })();
   function nextInPath() {
-    var pos = PATH.indexOf(pIndex), q;
-    for (q = 1; q <= PATH.length; q++) {
-      var i = PATH[(pos + q) % PATH.length];
-      if (!isDone(PUZZLES[i])) return i;
+    var list = curPuzzles(), n = list.length;
+    for (var q = 1; q <= n; q++) {
+      var i = (pIndex + q) % n;
+      if (!isDone(list[i])) return i;
     }
-    return PATH[(pos + 1) % PATH.length];
+    return (pIndex + 1) % n;
   }
 
+  /* ---------- галерея и окно картины ---------- */
+  function buildPanelTabs() {
+    var tabs = $("panelTabs");
+    if (!tabs) return;
+    tabs.textContent = "";
+    tabs.style.display = PANELS.length > 1 ? "" : "none";
+    PANELS.forEach(function (panObj, idx) {
+      var cnt = doneCountOf(panObj), total = panObj.puzzles.length;
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.setAttribute("role", "tab");
+      btn.setAttribute("aria-selected", String(idx === viewPanelIndex));
+      if (cnt === total) btn.className = "done";
+      var label = document.createElement("span");
+      label.textContent = panObj.title;
+      var cntEl = document.createElement("span");
+      cntEl.className = "pt-cnt";
+      cntEl.textContent = cnt === total ? "✓" : (cnt + "/" + total);
+      btn.appendChild(label);
+      btn.appendChild(cntEl);
+      btn.addEventListener("click", function () {
+        if (viewPanelIndex === idx) return;
+        viewPanelIndex = idx;
+        panelResetArmed = 0;
+        clearTimeout(panelResetTimer);
+        $("resetPanelBtn").textContent = "Сбросить картину";
+        buildPanel();
+      });
+      tabs.appendChild(btn);
+    });
+  }
   function buildPanel() {
+    buildPanelTabs();
+    var panObj = PANELS[viewPanelIndex];
+    var list = panObj.puzzles;
     var host = $("panelArt"), count = 0;
     host.textContent = "";
-    PUZZLES.forEach(function (p, i) {
+    $("panelTitle").textContent = panObj.title;
+    $("panelBanner").textContent = "Картина «" + panObj.title + "» собрана целиком!";
+    list.forEach(function (p, i) {
       var done = isDone(p), b = document.createElement("button");
       b.type = "button";
-      b.setAttribute("aria-label", "Фрагмент " + (i + 1) + (done ? ", собран" : ", не собран"));
+      b.setAttribute("aria-label", panObj.title + ", фрагмент " + (i + 1) + (done ? ", собран" : ", не собран"));
       if (done) {
         count++;
-        b.style.backgroundImage = 'url("' + PANEL_ART + '")';
+        b.style.backgroundImage = 'url("' + panObj.art + '")';
         b.style.backgroundPosition = ((i % 3) * 50) + "% " + (Math.floor(i / 3) * 50) + "%";
-        b.title = "Фрагмент " + (i + 1) + " — собран";
-        if (i === justOpenedIndex) b.className = "just-opened";
+        b.title = p.name + " — собран";
+        if (viewPanelIndex === justOpenedPanel && i === justOpenedIndex) b.className = "just-opened";
       } else {
         b.className = "locked";
         b.textContent = String(i + 1);
       }
       b.addEventListener("click", function () {
         if (panel.close) panel.close(); else panel.removeAttribute("open");
-        load(i);
+        load(viewPanelIndex, i);
       });
       host.appendChild(b);
     });
-    var complete = count === PUZZLES.length;
+    var complete = count === list.length;
     host.classList.toggle("complete", complete);
     $("panelBanner").classList.toggle("on", complete);
     $("panelProgress").textContent = complete
-      ? "Открыты все " + PUZZLES.length + " фрагментов"
-      : "Собрано фрагментов: " + count + " из " + PUZZLES.length;
+      ? "Открыты все " + list.length + " фрагментов"
+      : "Собрано фрагментов: " + count + " из " + list.length;
     $("panelHint").textContent = complete
-      ? "Нажмите на любой фрагмент, чтобы переиграть его, или сбросьте картину для новой сборки."
+      ? "Нажмите на любой фрагмент, чтобы переиграть его, или выберите другую картину выше."
       : "Нажмите на фрагмент, чтобы открыть его уровень. После решения всех девяти уровней картина соберётся целиком.";
-    justOpenedIndex = -1;
+    if (viewPanelIndex === justOpenedPanel) {
+      justOpenedPanel = -1;
+      justOpenedIndex = -1;
+    }
   }
-  function openPanel() {
+  function openPanel(idx) {
+    viewPanelIndex = idx !== undefined ? idx : panelIndex;
     buildPanel();
     if (!panel.open) {
       if (panel.showModal) panel.showModal(); else panel.setAttribute("open", "");
     }
     syncGameplay();
   }
-  panelBtn.addEventListener("click", function () { openPanel(); });
+  panelBtn.addEventListener("click", function () { openPanel(panelIndex); });
 
   var resetPanelBtn = $("resetPanelBtn");
   resetPanelBtn.addEventListener("click", function () {
@@ -821,15 +899,21 @@
     }
     panelResetArmed = 0;
     resetPanelBtn.textContent = "Сбросить картину";
-    PUZZLES.forEach(function (p) {
+    var panObj = PANELS[viewPanelIndex];
+    panObj.puzzles.forEach(function (p) {
       store(p.id, null);
       store("done_" + p.id, null);
       store("hint_used_" + p.id, null);
     });
-    if (panel.close) panel.close(); else panel.removeAttribute("open");
-    load(0);
+    if (viewPanelIndex === panelIndex) {
+      if (panel.close) panel.close(); else panel.removeAttribute("open");
+      load(panelIndex, 0);
+    } else {
+      buildPanel();
+    }
   });
 
+  /* ---------- меню уровней текущей картины ---------- */
   function colOf(p, ch) { return p.pal ? p.pal[ch.charCodeAt(0) - 97] : COLORS[ch]; }
   function thumb(p, done, idx) {
     if (!done) {
@@ -850,18 +934,20 @@
     return cv;
   }
   function buildMenu() {
+    var panObj = curPanel(), list = panObj.puzzles;
+    $("menuTitle").textContent = "Уровни · " + panObj.title;
     menuBody.textContent = "";
     var groups = {};
-    PUZZLES.forEach(function (p, i) { (groups[p.rows.length] = groups[p.rows.length] || []).push(i); });
+    list.forEach(function (p, i) { (groups[p.rows.length] = groups[p.rows.length] || []).push(i); });
     Object.keys(groups).map(Number).sort(function (a, b) { return a - b; }).forEach(function (n) {
-      var done = groups[n].filter(function (i) { return isDone(PUZZLES[i]); }).length;
+      var done = groups[n].filter(function (i) { return isDone(list[i]); }).length;
       var h = document.createElement("h3");
       h.textContent = n + "×" + n + ": собрано " + done + " из " + groups[n].length;
       menuBody.appendChild(h);
       var g = document.createElement("div");
       g.className = "lvgrid";
       groups[n].forEach(function (i) {
-        var p = PUZZLES[i], d = isDone(p), b = document.createElement("button");
+        var p = list[i], d = isDone(p), b = document.createElement("button");
         b.type = "button";
         b.className = "lv" + (i === pIndex ? " cur" : "");
         b.appendChild(thumb(p, d, i));
@@ -873,7 +959,7 @@
         dd.textContent = "●".repeat(dl + 1) + "○".repeat(2 - dl);
         dd.title = ["Лёгкий", "Средний", "Сложный"][dl];
         b.appendChild(dd);
-        b.addEventListener("click", function () { if (menu.close) menu.close(); else menu.removeAttribute("open"); load(i); });
+        b.addEventListener("click", function () { if (menu.close) menu.close(); else menu.removeAttribute("open"); load(panelIndex, i); });
         g.appendChild(b);
       });
       menuBody.appendChild(g);
@@ -884,6 +970,13 @@
     if (menu.showModal) menu.showModal(); else menu.setAttribute("open", "");
     syncGameplay();
   });
+  var openGalleryBtn = $("openGalleryBtn");
+  if (openGalleryBtn) {
+    openGalleryBtn.addEventListener("click", function () {
+      if (menu.close) menu.close(); else menu.removeAttribute("open");
+      openPanel(panelIndex);
+    });
+  }
 
   [menu, panel, helpDlg].forEach(function (d) {
     if (d) d.addEventListener("close", syncGameplay);
@@ -903,12 +996,15 @@
     areaObserver.observe(area);
   }
 
-  applyPanelTitle();
-
   SDK.init().then(function () {
     if (store("auto") === "0") autoChk.checked = false;
-    var last = parseInt(store("last"), 10);
-    load(last >= 0 && last < PUZZLES.length ? last : 0);
+    var lp = parseInt(store("last_panel"), 10);
+    var startPan = lp >= 0 && lp < PANELS.length ? lp : 0;
+    var savedLv = store("last_" + PANELS[startPan].id);
+    if (savedLv === null && startPan === 0) savedLv = store("last");
+    var lv = parseInt(savedLv, 10);
+    var maxLv = PANELS[startPan].puzzles.length;
+    load(startPan, lv >= 0 && lv < maxLv ? lv : 0);
     SDK.ready();
   });
 })();
