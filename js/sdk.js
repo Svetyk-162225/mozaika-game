@@ -78,6 +78,12 @@
     }
   }
 
+  function setAdAudioMute(flag) {
+    if (global.MOZAIKA_SOUND && global.MOZAIKA_SOUND.setAdMuted) {
+      global.MOZAIKA_SOUND.setAdMuted(flag);
+    }
+  }
+
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) flushCloud(true);
   });
@@ -136,6 +142,7 @@
         ysdk.adv.showRewardedVideo({
           callbacks: {
             onOpen: function () {
+              setAdAudioMute(true);
               if (gameplayActive) callGameplay("stop");
             },
             onRewarded: function () {
@@ -143,10 +150,12 @@
               if (onReward) onReward();
             },
             onClose: function () {
+              setAdAudioMute(false);
               if (gameplayActive) callGameplay("start");
               if (onClose) onClose(rewarded);
             },
             onError: function () {
+              setAdAudioMute(false);
               if (gameplayActive) callGameplay("start");
               if (onClose) onClose(false);
             }
@@ -164,13 +173,16 @@
         ysdk.adv.showFullscreenAdv({
           callbacks: {
             onOpen: function () {
+              setAdAudioMute(true);
               if (gameplayActive) callGameplay("stop");
             },
             onClose: function () {
+              setAdAudioMute(false);
               if (gameplayActive) callGameplay("start");
               if (onClose) onClose();
             },
             onError: function () {
+              setAdAudioMute(false);
               if (gameplayActive) callGameplay("start");
               if (onClose) onClose();
             }
