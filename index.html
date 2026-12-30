@@ -48,12 +48,13 @@
 
 <dialog id="menu">
   <div class="mhead">
-    <h2>Уровни</h2>
+    <h2 id="menuTitle">Уровни</h2>
     <form method="dialog"><button class="mx" aria-label="Закрыть">×</button></form>
   </div>
   <div class="mleg">● лёгкий · ●● средний · ●●● сложный</div>
   <div id="menuBody"></div>
   <div class="dfoot">
+    <button type="button" id="openGalleryBtn" class="ghost">Все картины</button>
     <form method="dialog"><button>Закрыть</button></form>
   </div>
 </dialog>
@@ -63,6 +64,7 @@
     <h2 id="panelTitle">Уютный сад</h2>
     <form method="dialog"><button class="mx" aria-label="Закрыть">×</button></form>
   </div>
+  <div id="panelTabs" class="panel-tabs" role="tablist" aria-label="Выбор картины"></div>
   <div id="panelBanner">Картина «Уютный сад» собрана целиком!</div>
   <p id="panelProgress" aria-live="polite"></p>
   <div id="panelArt" class="panel-art" aria-label="Общая картина из девяти фрагментов"></div>
@@ -78,7 +80,7 @@
     <h2>Как играть</h2>
     <form method="dialog"><button class="mx" aria-label="Закрыть">×</button></form>
   </div>
-  <p>Каждый решённый уровень открывает часть общей картины. Общую картину можно посмотреть кнопкой «Картина».</p>
+  <p>Каждый решённый уровень открывает часть общей картины. Переключать картины и смотреть прогресс можно кнопкой «Картина».</p>
   <p>Цифры слева и сверху показывают, сколько клеток подряд закрашено в этом ряду или столбце. Между группами есть хотя бы одна пустая клетка.</p>
   <p>Крестиком отмечают клетки, которые точно пустые. Если в ряду или столбце закрашено лишнее, цифры подсветятся красным. Кнопка «Подсказка» исправит ошибку или откроет клетку.</p>
   <p class="mouse-only">Левая кнопка мыши закрашивает, правая ставит крестик. Чтобы отметить несколько клеток, ведите мышь с зажатой кнопкой. Колесо меняет размер поля; чтобы его двигать, нажмите «Двигать» и тяните мышью.</p>
