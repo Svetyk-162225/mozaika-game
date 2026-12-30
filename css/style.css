@@ -428,6 +428,43 @@ dialog button.ghost {
   border: 1px solid var(--btn-edge);
 }
 
+.panel-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 2px 0 10px;
+}
+#panel .panel-tabs button {
+  margin: 0;
+  flex: 1 1 120px;
+  min-height: 38px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--btn-edge);
+  background: var(--btn);
+  color: var(--ink);
+  font-size: .88rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+#panel .panel-tabs button[aria-selected="true"] {
+  border-color: var(--accent);
+  background: var(--band);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+#panel .panel-tabs .pt-cnt {
+  font-size: .78rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+#panel .panel-tabs button.done .pt-cnt {
+  color: var(--tile);
+  font-weight: 700;
+}
+
 .touch-only { display: none; }
 @media (hover: none), (pointer: coarse) {
   .touch-only { display: inline; }
@@ -643,10 +680,12 @@ dialog button.ghost {
     align-items: center;
   }
   #panel .mhead { grid-column: 1 / -1; padding: 8px 0 6px; }
+  #panel .panel-tabs { grid-column: 1 / -1; margin: 0 0 8px; }
+  #panel .panel-tabs button { min-height: 32px; padding: 4px 8px; font-size: .82rem; }
   #panel .panel-art {
     grid-column: 1;
-    grid-row: 2 / 6;
-    width: min(62vh, 210px);
+    grid-row: 3 / 7;
+    width: min(56vh, 195px);
     margin: 0;
   }
   #panel #panelBanner, #panel #panelProgress, #panel #panelHint, #panel .dfoot {
