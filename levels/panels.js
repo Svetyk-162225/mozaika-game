@@ -2,17 +2,17 @@
   "use strict";
 
   var COLORS = {
-    "y": "#F5C542", // солнечно-жёлтый / самовар / мёд / груша
-    "o": "#E88B38", // тёплый оранжевый
-    "r": "#D94E4E", // красный / крыша / кастрюля / ягоды
-    "p": "#E87A90", // розовый / глазурь
-    "w": "#FAF6EB", // молочно-белый / пар / блик
-    "g": "#4E8C57", // садовая зелень / листок
-    "b": "#8B5A3C", // коричневое дерево
-    "t": "#C79663", // светлое дерево / бисквит / стены
+    "y": "#F5C542", // солнечно-жёлтый / самовар / мёд / луч маяка
+    "o": "#E88B38", // тёплый оранжевый / рыбка / звезда
+    "r": "#D94E4E", // красный / крыша / кастрюля / маяк / краб
+    "p": "#E87A90", // розовый / глазурь / ракушка
+    "w": "#FAF6EB", // молочно-белый / пар / парус / чайка
+    "g": "#4E8C57", // садовая зелень / пальма
+    "b": "#8B5A3C", // коричневое дерево / скала / ствол
+    "t": "#C79663", // светлое дерево / песок / бисквит
     "c": "#4E8BB8", // голубой / чайник / кувшин
-    "s": "#7CC6E8", // светло-голубой / вода
-    "d": "#3B4D59"  // графит
+    "s": "#7CC6E8", // светло-голубой / вода / волна
+    "d": "#3B4D59"  // графит / глаза
   };
 
   var GARDEN_SVG = [
@@ -184,19 +184,13 @@
         '<path d="M0 10H10V0" fill="none" stroke="rgba(42,35,28,0.16)" stroke-width="0.9"/>',
       '</pattern>',
     '</defs>',
-
-    // Стена, фартук и стол со скатертью
     '<rect width="300" height="168" fill="url(#wall)"/>',
     '<rect y="84" width="300" height="84" fill="url(#tilebg)"/>',
     '<rect y="166" width="300" height="134" fill="url(#table)"/>',
     '<path d="M0 206 Q75 196 150 206 T300 206 V300 H0 Z" fill="url(#cloth)"/>',
     '<path d="M0 206 Q75 196 150 206 T300 206" fill="none" stroke="#D18F7C" stroke-width="3"/>',
-
-    // Деревянная полка через верхние сектора 1-2-3
     '<rect x="0" y="82" width="300" height="10" fill="#8B5A3C"/>',
     '<rect x="0" y="82" width="300" height="3" fill="#B07A56"/>',
-
-    // Сектор 1 (верх слева): Красная чашка с паром
     '<g transform="translate(48,54)">',
       '<path d="M-8 -18 Q-12 -28 -6 -36 M6 -18 Q2 -28 8 -36" fill="none" stroke="#FFFDF6" stroke-width="3" stroke-linecap="round" opacity="0.85"/>',
       '<path d="M14 -4 Q26 -4 26 7 Q26 18 14 18" fill="none" stroke="#C43B3B" stroke-width="4.5"/>',
@@ -204,8 +198,6 @@
       '<circle cx="-8" cy="4" r="3" fill="#FAF6EB"/><circle cx="4" cy="10" r="3" fill="#FAF6EB"/><circle cx="4" cy="-2" r="2.5" fill="#FAF6EB"/>',
       '<ellipse cx="-1" cy="26" rx="24" ry="4" fill="#FAF6EB" stroke="#D9C7AE" stroke-width="1.5"/>',
     '</g>',
-
-    // Сектор 2 (верх центр): Кекс с вишенкой
     '<g transform="translate(150,58)">',
       '<polygon points="-18,4 18,4 13,24 -13,24" fill="#C79663"/>',
       '<path d="M-12 4 V24 M-4 4 V24 M4 4 V24 M12 4 V24" stroke="#A67445" stroke-width="1.5"/>',
@@ -214,8 +206,6 @@
       '<circle cx="0" cy="-24" r="6" fill="#D93E45"/>',
       '<circle cx="-2" cy="-26" r="1.8" fill="#FFF5E6"/>',
     '</g>',
-
-    // Сектор 3 (верх справа): Голубой чайник
     '<g transform="translate(248,54)">',
       '<path d="M-16 8 Q-34 2 -32 -12" fill="none" stroke="#4E8BB8" stroke-width="6" stroke-linecap="round"/>',
       '<path d="M16 -8 Q34 -8 34 6 Q34 20 16 18" fill="none" stroke="#3D749E" stroke-width="5"/>',
@@ -224,8 +214,6 @@
       '<ellipse cx="0" cy="-12" rx="14" ry="5" fill="#3D749E"/>',
       '<circle cx="0" cy="-19" r="5" fill="#7CC6E8"/>',
     '</g>',
-
-    // Сектор 4 (середина слева): Золотой самовар
     '<g transform="translate(52,150)">',
       '<rect x="-18" y="34" width="36" height="8" rx="2" fill="#C98A2B"/>',
       '<rect x="-8" y="22" width="16" height="14" fill="#D99B34"/>',
@@ -236,8 +224,6 @@
       '<rect x="-8" y="-40" width="16" height="12" fill="#F0B83D"/>',
       '<path d="M0 10 H12 V16" fill="none" stroke="#8B5A3C" stroke-width="4" stroke-linecap="round"/>',
     '</g>',
-
-    // Сектор 5 (центр): Красная кастрюля с паром
     '<g transform="translate(150,156)">',
       '<path d="M-10 -34 Q-14 -44 -8 -52 M8 -34 Q4 -44 10 -52" fill="none" stroke="#FFFDF6" stroke-width="3" stroke-linecap="round" opacity="0.85"/>',
       '<rect x="-34" y="-8" width="10" height="8" rx="3" fill="#8B5A3C"/>',
@@ -247,8 +233,6 @@
       '<path d="M-28 -12 Q0 -26 28 -12 Z" fill="#C43B3B"/>',
       '<circle cx="0" cy="-22" r="5" fill="#8B5A3C"/>',
     '</g>',
-
-    // Сектор 6 (середина справа): Банка мёда
     '<g transform="translate(248,154)">',
       '<rect x="-22" y="-14" width="44" height="44" rx="10" fill="#F5B838"/>',
       '<rect x="-16" y="-4" width="32" height="22" rx="3" fill="#FAF6EB"/>',
@@ -257,16 +241,12 @@
       '<rect x="-20" y="-30" width="40" height="10" rx="3" fill="#8B5A3C"/>',
       '<circle cx="0" cy="-33" r="4" fill="#B07A56"/>',
     '</g>',
-
-    // Сектор 7 (низ слева): Голубой кувшин
     '<g transform="translate(52,248)">',
       '<path d="M14 -14 Q32 -14 32 4 Q32 22 14 20" fill="none" stroke="#3D749E" stroke-width="5"/>',
       '<path d="M-16 -28 L-24 -22 L-14 -16 V-4 C-24 4 -24 24 -12 32 H12 C24 24 24 4 14 -4 V-28 Z" fill="#4E8BB8"/>',
       '<ellipse cx="-6" cy="10" rx="5" ry="12" fill="#7CC6E8" opacity="0.55"/>',
       '<ellipse cx="0" cy="-28" rx="15" ry="4" fill="#7CC6E8"/>',
     '</g>',
-
-    // Сектор 8 (низ центр): Праздничный торт со свечой
     '<g transform="translate(150,254)">',
       '<ellipse cx="0" cy="26" rx="36" ry="7" fill="#8B5A3C"/>',
       '<rect x="-28" y="0" width="56" height="26" rx="4" fill="#D9A066"/>',
@@ -277,14 +257,159 @@
       '<ellipse cx="0" cy="-40" rx="4" ry="7" fill="#F5C542"/>',
       '<ellipse cx="0" cy="-39" rx="2" ry="4" fill="#E88B38"/>',
     '</g>',
-
-    // Сектор 9 (низ справа): Спелая груша на блюдце
     '<g transform="translate(248,254)">',
       '<ellipse cx="0" cy="24" rx="32" ry="7" fill="#FAF6EB" stroke="#D9C7AE" stroke-width="2"/>',
       '<path d="M0 -24 C10 -24 12 -10 18 2 C24 14 16 26 0 26 C-16 26 -24 14 -18 2 C-12 -10 -10 -24 0 -24 Z" fill="#E8C23A"/>',
       '<ellipse cx="-7" cy="8" rx="4" ry="9" transform="rotate(-12 -7 8)" fill="#FFF4B8" opacity="0.7"/>',
       '<path d="M0 -24 Q2 -34 6 -36" fill="none" stroke="#7D4F32" stroke-width="3.5" stroke-linecap="round"/>',
       '<ellipse cx="12" cy="-30" rx="9" ry="5" transform="rotate(-24 12 -30)" fill="#4E8C57"/>',
+    '</g>',
+    '<rect width="300" height="300" fill="url(#mosaic)"/>',
+    '</svg>'
+  ].join("");
+
+  var SEA_SVG = [
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">',
+    '<defs>',
+      '<linearGradient id="ssky" x1="0" y1="0" x2="0" y2="1">',
+        '<stop offset="0%" stop-color="#76C2E8"/>',
+        '<stop offset="70%" stop-color="#BBE4F5"/>',
+        '<stop offset="100%" stop-color="#F7E8C6"/>',
+      '</linearGradient>',
+      '<linearGradient id="water" x1="0" y1="0" x2="0" y2="1">',
+        '<stop offset="0%" stop-color="#3585B2"/>',
+        '<stop offset="55%" stop-color="#4AA4C8"/>',
+        '<stop offset="100%" stop-color="#77C8D8"/>',
+      '</linearGradient>',
+      '<linearGradient id="sand" x1="0" y1="0" x2="0" y2="1">',
+        '<stop offset="0%" stop-color="#F2D8A2"/>',
+        '<stop offset="100%" stop-color="#D9B172"/>',
+      '</linearGradient>',
+      '<pattern id="mosaic" width="10" height="10" patternUnits="userSpaceOnUse">',
+        '<path d="M10 0H0V10" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="0.9"/>',
+        '<path d="M0 10H10V0" fill="none" stroke="rgba(42,35,28,0.16)" stroke-width="0.9"/>',
+      '</pattern>',
+    '</defs>',
+
+    // Небо, море и песчаный берег
+    '<rect width="300" height="114" fill="url(#ssky)"/>',
+    '<rect y="106" width="300" height="118" fill="url(#water)"/>',
+    '<path d="M0 212 Q90 198 152 178 Q224 156 300 170 V300 H0 Z" fill="url(#sand)"/>',
+    '<path d="M0 212 Q90 198 152 178 Q224 156 300 170" fill="none" stroke="#FAF6EB" stroke-width="5" opacity="0.8"/>',
+
+    // Лёгкие блики волн
+    '<g stroke="#B8E7F5" stroke-width="2.5" stroke-linecap="round" opacity="0.65">',
+      '<path d="M18 124 Q34 119 50 124 M76 136 Q96 131 116 136 M12 184 Q30 179 48 184"/>',
+      '<path d="M138 122 Q156 118 174 122 M176 140 Q194 136 212 140"/>',
+    '</g>',
+
+    // Облака и мягкое солнце
+    '<circle cx="28" cy="28" r="24" fill="#FFF2B2" opacity="0.55"/>',
+    '<circle cx="28" cy="28" r="15" fill="#F8D254"/>',
+    '<g fill="#FFFDF6" opacity="0.88">',
+      '<circle cx="76" cy="28" r="9"/><circle cx="88" cy="25" r="12"/><circle cx="102" cy="29" r="8"/>',
+      '<rect x="74" y="29" width="30" height="8" rx="4"/>',
+      '<circle cx="176" cy="30" r="8"/><circle cx="188" cy="27" r="10"/><circle cx="199" cy="31" r="7"/>',
+      '<rect x="174" y="30" width="27" height="7" rx="3.5"/>',
+    '</g>',
+
+    // Сектор 1 (верх слева): Чайки
+    '<g fill="none" stroke="#FAF6EB" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">',
+      '<path d="M32 62 Q44 48 54 62 Q64 48 76 62"/>',
+      '<path d="M64 42 Q71 34 77 42 Q83 34 90 42" stroke-width="2.4"/>',
+    '</g>',
+
+    // Сектор 2 (верх центр): Парусник на горизонте
+    '<g transform="translate(150,94)">',
+      '<line x1="0" y1="-50" x2="0" y2="2" stroke="#7C5035" stroke-width="3"/>',
+      '<polygon points="0,-48 14,-43 0,-38" fill="#D94E4E"/>',
+      '<polygon points="-2,-44 -28,-6 -2,-6" fill="#FAF6EB"/>',
+      '<polygon points="2,-36 22,-6 2,-6" fill="#F2E2C4"/>',
+      '<path d="M-28 0 H28 L20 12 H-20 Z" fill="#8B5A3C"/>',
+      '<rect x="-22" y="3" width="44" height="3" fill="#D94E4E"/>',
+    '</g>',
+
+    // Сектор 3 (верх справа): Маяк на скале
+    '<g transform="translate(256,82)">',
+      '<path d="M-38 26 Q-18 4 6 8 L44 26 Z" fill="#6F5B4B"/>',
+      '<polygon points="-14,-40 -52,-54 -52,-26" fill="#FFF0A8" opacity="0.45"/>',
+      '<polygon points="14,-40 44,-52 44,-28" fill="#FFF0A8" opacity="0.45"/>',
+      '<polygon points="-12,12 -8,-34 8,-34 12,12" fill="#FAF6EB"/>',
+      '<polygon points="-11,2 -10,-8 10,-8 11,2" fill="#D94E4E"/>',
+      '<polygon points="-9,-18 -8,-28 8,-28 9,-18" fill="#D94E4E"/>',
+      '<rect x="-7" y="-44" width="14" height="10" fill="#F5C542"/>',
+      '<polygon points="-10,-44 0,-56 10,-44" fill="#D94E4E"/>',
+      '<rect x="-2" y="-15" width="4" height="5" rx="2" fill="#3B4D59"/>',
+    '</g>',
+
+    // Сектор 4 (середина слева): Оранжевая рыбка в воде
+    '<g transform="translate(52,154)">',
+      '<polygon points="16,0 32,-12 32,12" fill="#E88B38"/>',
+      '<ellipse cx="0" cy="0" rx="22" ry="13" fill="#E88B38"/>',
+      '<path d="M-6 -12 Q-2 0 -6 12 M4 -11 Q8 0 4 11" fill="none" stroke="#F5C542" stroke-width="4"/>',
+      '<circle cx="-12" cy="-3" r="2.6" fill="#FAF6EB"/>',
+      '<circle cx="-13" cy="-3" r="1.3" fill="#3B4D59"/>',
+      '<circle cx="-28" cy="-10" r="2.5" fill="#FAF6EB" opacity="0.75"/>',
+      '<circle cx="-33" cy="-18" r="3.2" fill="#FAF6EB" opacity="0.6"/>',
+    '</g>',
+
+    // Сектор 5 (центр): Пляжный зонтик
+    '<g transform="translate(154,158)">',
+      '<line x1="0" y1="-18" x2="-4" y2="34" stroke="#8B5A3C" stroke-width="4" stroke-linecap="round"/>',
+      '<path d="M-34 0 C-32 -28 32 -28 34 0 Z" fill="#D94E4E"/>',
+      '<path d="M-16 0 C-14 -24 14 -24 16 0 Z" fill="#F5C542"/>',
+      '<path d="M-4 0 C-3 -22 3 -22 4 0 Z" fill="#FAF6EB"/>',
+      '<circle cx="0" cy="-22" r="3" fill="#8B5A3C"/>',
+    '</g>',
+
+    // Сектор 6 (середина справа): Пальма на берегу
+    '<g transform="translate(250,186)">',
+      '<path d="M6 12 Q-6 -22 4 -56" fill="none" stroke="#8B5A3C" stroke-width="10" stroke-linecap="round"/>',
+      '<path d="M2 -6 L8 -8 M0 -20 L6 -22 M0 -34 L6 -36" stroke="#6E442B" stroke-width="2"/>',
+      '<g fill="#4E8C57">',
+        '<path d="M4 -56 Q-18 -68 -32 -48 Q-12 -52 4 -56 Z"/>',
+        '<path d="M4 -56 Q-22 -52 -28 -30 Q-10 -42 4 -56 Z"/>',
+        '<path d="M4 -56 Q24 -70 38 -50 Q18 -54 4 -56 Z"/>',
+        '<path d="M4 -56 Q28 -52 34 -28 Q16 -42 4 -56 Z"/>',
+        '<path d="M4 -56 Q6 -78 -8 -80 Q-4 -66 4 -56 Z"/>',
+      '</g>',
+      '<circle cx="0" cy="-50" r="4" fill="#6E442B"/><circle cx="8" cy="-50" r="4" fill="#6E442B"/>',
+    '</g>',
+
+    // Сектор 7 (низ слева): Морская звезда на песке
+    '<g transform="translate(52,254)">',
+      '<polygon points="0,-24 7,-8 24,-6 11,5 15,22 0,13 -15,22 -11,5 -24,-6 -7,-8" fill="#E88B38" stroke="#C96D24" stroke-width="2" stroke-linejoin="round"/>',
+      '<circle cx="0" cy="0" r="5" fill="#F5C542"/>',
+      '<circle cx="0" cy="-12" r="2" fill="#FFF0A8"/><circle cx="11" cy="-3" r="2" fill="#FFF0A8"/>',
+      '<circle cx="-11" cy="-3" r="2" fill="#FFF0A8"/><circle cx="7" cy="11" r="2" fill="#FFF0A8"/><circle cx="-7" cy="11" r="2" fill="#FFF0A8"/>',
+    '</g>',
+
+    // Сектор 8 (низ центр): Розовая ракушка
+    '<g transform="translate(150,254)">',
+      '<path d="M-24 6 C-26 -16 -12 -24 0 -24 C12 -24 26 -16 24 6 L10 18 H-10 Z" fill="#E87A90"/>',
+      '<path d="M-12 18 H12 L15 24 H-15 Z" fill="#D4627A"/>',
+      '<g stroke="#FAF6EB" stroke-width="2.2" stroke-linecap="round" opacity="0.8">',
+        '<line x1="0" y1="14" x2="0" y2="-20"/>',
+        '<line x1="-4" y1="14" x2="-12" y2="-16"/>',
+        '<line x1="4" y1="14" x2="12" y2="-16"/>',
+        '<line x1="-8" y1="14" x2="-20" y2="-6"/>',
+        '<line x1="8" y1="14" x2="20" y2="-6"/>',
+      '</g>',
+    '</g>',
+
+    // Сектор 9 (низ справа): Весёлый краб
+    '<g transform="translate(248,256)">',
+      '<g stroke="#C43B3B" stroke-width="3.5" stroke-linecap="round" fill="none">',
+        '<path d="M-16 6 L-28 14 M-14 10 L-24 20 M16 6 L28 14 M14 10 L24 20"/>',
+        '<path d="M-16 -4 Q-26 -12 -24 -22 M16 -4 Q26 -12 24 -22"/>',
+      '</g>',
+      '<circle cx="-24" cy="-24" r="6" fill="#D94E4E"/><circle cx="24" cy="-24" r="6" fill="#D94E4E"/>',
+      '<polygon points="-24,-24 -27,-31 -21,-31" fill="#F2D8A2"/><polygon points="24,-24 27,-31 21,-31" fill="#F2D8A2"/>',
+      '<ellipse cx="0" cy="2" rx="20" ry="13" fill="#D94E4E"/>',
+      '<line x1="-7" y1="-8" x2="-8" y2="-16" stroke="#C43B3B" stroke-width="2.5"/>',
+      '<line x1="7" y1="-8" x2="8" y2="-16" stroke="#C43B3B" stroke-width="2.5"/>',
+      '<circle cx="-8" cy="-17" r="3.5" fill="#FAF6EB"/><circle cx="8" cy="-17" r="3.5" fill="#FAF6EB"/>',
+      '<circle cx="-8" cy="-17" r="1.6" fill="#3B4D59"/><circle cx="8" cy="-17" r="1.6" fill="#3B4D59"/>',
     '</g>',
 
     '<rect width="300" height="300" fill="url(#mosaic)"/>',
@@ -619,6 +744,170 @@
         ],
         "d": 2
       }
+    ],
+    "sea": [
+      {
+        "id": "sea-v1-1",
+        "size": "5×5",
+        "name": "Чайка",
+        "bg": "#CFEAF7",
+        "rows": [
+          ".w.w.",
+          "w.w.w",
+          "..w..",
+          ".sss.",
+          "sssss"
+        ],
+        "d": 0
+      },
+      {
+        "id": "sea-v1-2",
+        "size": "8×8",
+        "name": "Парусник",
+        "bg": "#CBE8F6",
+        "rows": [
+          "....r...",
+          "...ww...",
+          "..www...",
+          ".wwww.r.",
+          ".wwwwrr.",
+          "....b...",
+          "bbbbbbbb",
+          ".bbbbbb."
+        ],
+        "d": 0
+      },
+      {
+        "id": "sea-v1-3",
+        "size": "8×8",
+        "name": "Маяк",
+        "bg": "#CFE8F5",
+        "rows": [
+          "...rr...",
+          "y.yyyy.y",
+          "..rrrr..",
+          "..w..w..",
+          "..rrrr..",
+          ".wwwwww.",
+          ".rrrrrr.",
+          "bbbbbbbb"
+        ],
+        "d": 0
+      },
+      {
+        "id": "sea-v1-4",
+        "size": "10×10",
+        "name": "Рыбка",
+        "bg": "#CBE9F4",
+        "rows": [
+          "....oo....",
+          "...oyyo...",
+          "..ooyyoo.o",
+          ".oo.yyoooo",
+          "oooyyooooy",
+          "oooyyooooy",
+          ".ooyyooooy",
+          "..ooyyoo.o",
+          "...oyyo...",
+          "....oo...."
+        ],
+        "d": 1
+      },
+      {
+        "id": "sea-v1-5",
+        "size": "10×10",
+        "name": "Зонтик",
+        "bg": "#D9F0FA",
+        "rows": [
+          "....rr....",
+          "..rrrrrr..",
+          ".rryyyyrr.",
+          "rryyyyyyrr",
+          "rryy..yyrr",
+          "....bb....",
+          "....bb....",
+          "....bb....",
+          "..ttbbtt..",
+          "tttttttttt"
+        ],
+        "d": 1
+      },
+      {
+        "id": "sea-v1-6",
+        "size": "10×10",
+        "name": "Пальма",
+        "bg": "#D8EFF9",
+        "rows": [
+          "..gg..gg..",
+          "gggggggggg",
+          "gg.gggg.gg",
+          "g...bb...g",
+          "....bb....",
+          "....bb....",
+          "...bb.....",
+          "...bb.....",
+          "..bbbbbb..",
+          "tttttttttt"
+        ],
+        "d": 1
+      },
+      {
+        "id": "sea-v1-7",
+        "size": "10×10",
+        "name": "Звезда",
+        "bg": "#F7EBD2",
+        "rows": [
+          "....oo....",
+          "...oooo...",
+          "...oooo...",
+          "oooooooooo",
+          ".oooyyooo.",
+          "..ooyyoo..",
+          "..oooooo..",
+          ".ooo..ooo.",
+          "oo......oo",
+          "tttttttttt"
+        ],
+        "d": 1
+      },
+      {
+        "id": "sea-v1-8",
+        "size": "10×10",
+        "name": "Ракушка",
+        "bg": "#F7EBD2",
+        "rows": [
+          "...pppp...",
+          ".pppppppp.",
+          "pp.pwwp.pp",
+          "p..p..p..p",
+          "pp.p..p.pp",
+          ".ppwwwwpp.",
+          ".pp.pp.pp.",
+          "..pppppp..",
+          "...pppp...",
+          "..pppppp.."
+        ],
+        "d": 2
+      },
+      {
+        "id": "sea-v1-9",
+        "size": "10×10",
+        "name": "Краб",
+        "bg": "#F6E9CE",
+        "rows": [
+          "rr......rr",
+          "r.r....r.r",
+          "rrr.dd.rrr",
+          ".rrrrrrrr.",
+          "..rrrrrr..",
+          "rrrrrrrrrr",
+          "r.rrrrrr.r",
+          "r..rrrr..r",
+          ".r.r..r.r.",
+          ".r.r..r.r."
+        ],
+        "d": 2
+      }
     ]
   };
 
@@ -634,6 +923,12 @@
       title: "Уютная кухня",
       art: "data:image/svg+xml," + encodeURIComponent(KITCHEN_SVG),
       puzzles: PANELS_PUZZLES.kitchen
+    },
+    {
+      id: "sea",
+      title: "Морской берег",
+      art: "data:image/svg+xml," + encodeURIComponent(SEA_SVG),
+      puzzles: PANELS_PUZZLES.sea
     }
   ];
 
