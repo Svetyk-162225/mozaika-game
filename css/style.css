@@ -84,8 +84,8 @@ body {
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior: none;
 }
-button { font: inherit; color: inherit; touch-action: manipulation; }
-button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+button, select { font: inherit; color: inherit; touch-action: manipulation; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
 .top {
   display: flex;
@@ -441,41 +441,42 @@ dialog button.card-btn.on {
   justify-content: center;
 }
 
-.panel-tabs {
+/* Компактный переключатель картин: ◀ [ список ] ▶ */
+.panel-nav {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
   gap: 6px;
   margin: 2px 0 10px;
 }
-#panel .panel-tabs button {
+#panel .pnav-arrow {
   margin: 0;
-  flex: 1 1 120px;
-  min-height: 38px;
-  padding: 6px 10px;
+  flex: none;
+  width: 42px;
+  min-width: 42px;
+  min-height: 40px;
+  padding: 0;
   border-radius: 10px;
   border: 1px solid var(--btn-edge);
   background: var(--btn);
   color: var(--ink);
-  font-size: .88rem;
-  font-weight: 600;
+  font-size: .95rem;
+  font-weight: 700;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
 }
-#panel .panel-tabs button[aria-selected="true"] {
-  border-color: var(--accent);
-  background: var(--band);
-  box-shadow: inset 0 0 0 1px var(--accent);
-}
-#panel .panel-tabs .pt-cnt {
-  font-size: .78rem;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-#panel .panel-tabs button.done .pt-cnt {
-  color: var(--tile);
-  font-weight: 700;
+.pnav-select {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--accent);
+  background: var(--btn);
+  color: var(--ink);
+  font-size: .92rem;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .touch-only { display: none; }
@@ -696,8 +697,9 @@ dialog button.card-btn.on {
     align-items: center;
   }
   #panel .mhead { grid-column: 1 / -1; padding: 8px 0 6px; }
-  #panel .panel-tabs { grid-column: 1 / -1; margin: 0 0 8px; }
-  #panel .panel-tabs button { min-height: 32px; padding: 4px 8px; font-size: .82rem; }
+  #panel .panel-nav { grid-column: 1 / -1; margin: 0 0 8px; }
+  #panel .pnav-arrow { width: 36px; min-width: 36px; min-height: 34px; font-size: .85rem; }
+  #panel .pnav-select { min-height: 34px; padding: 4px 8px; font-size: .84rem; }
   #panel .panel-art {
     grid-column: 1;
     grid-row: 3 / 7;
