@@ -3,9 +3,14 @@ import re
 import sys
 from pathlib import Path
 
-text = Path("levels/panels.js").read_text(encoding="utf-8")
-
 puzzles = []
+
+base_file = Path("levels/panels.js")
+if not base_file.exists():
+    print("ERROR: levels/panels.js not found")
+    sys.exit(1)
+
+text = base_file.read_text(encoding="utf-8")
 m_multi = re.search(r"var\s+PANELS_PUZZLES\s*=\s*(\{.*?\});", text, re.S)
 if m_multi:
     panels_map = json.loads(m_multi.group(1))
@@ -16,7 +21,15 @@ else:
     if not m_single:
         print("ERROR: PANELS_PUZZLES or PUZZLES not found in levels/panels.js")
         sys.exit(1)
-    puzzles = json.loads(m_single.group(1))
+    puzzles.extend(json.loads(m_single.group(1)))
+
+for extra in sorted(Path("levels").glob("panel-*.js")):
+    etext = extra.read_text(encoding="utf-8")
+    m_ext = re.search(r"var\s+PANEL_PUZZLES\s*=\s*(\[.*?\]);", etext, re.S)
+    if not m_ext:
+        print(f"ERROR: PANEL_PUZZLES not found in {extra}")
+        sys.exit(1)
+    puzzles.extend(json.loads(m_ext.group(1)))
 
 
 def clues(line):
