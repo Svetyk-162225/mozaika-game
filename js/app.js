@@ -3,6 +3,12 @@
 
   var DATA = window.MOZAIKA_DATA;
   var SDK = window.MOZAIKA_SDK;
+  var SOUND = window.MOZAIKA_SOUND || {
+    init: function () {}, unlock: function () {}, isMuted: function () { return true; },
+    toggle: function () { return false; }, tile: function () {}, cross: function () {},
+    erase: function () {}, lineDone: function () {}, hint: function () {},
+    win: function () {}, panelWin: function () {}
+  };
   var COLORS = DATA.COLORS;
   var PANELS = DATA.PANELS || [
     {
@@ -21,11 +27,13 @@
   var mFill = $("mFill"), mCross = $("mCross"), undoBtn = $("undoBtn"), hintBtn = $("hintBtn");
   var zoomIn = $("zoomIn"), zoomOut = $("zoomOut"), autoChk = $("autoChk"), resetBtn = $("resetBtn");
   var mPan = $("mPan"), mini = $("mini"), miniV = $("miniV"), panelBtn = $("panelBtn");
+  var soundBtn = $("soundBtn"), saveCardBtn = $("saveCardBtn");
   var menu = $("menu"), menuBody = $("menuBody"), panel = $("panel"), helpDlg = $("help");
   var bandR = -1, bandC = -1, shown = [], winRect = null, live = 1, pan = null;
 
   var panelIndex = 0, viewPanelIndex = 0, pIndex = 0;
   var P, N, sol, rowCl, colCl, cells, cellEls, rcEls, ccEls, baseCls;
+  var prevRowOk = [], prevColOk = [];
   var undo = [], mode = "fill", solved = false;
   var baseCell = 24, zoom = 1, maxZoom = 1, cell = 24, tx = 0, ty = 0, visW = 0, visH = 0;
   var rowBand, colBand;
@@ -37,11 +45,29 @@
   // Блокируем контекстное меню по всей странице (требование Яндекс Игр)
   document.addEventListener("contextmenu", function (e) { e.preventDefault(); });
 
+  // Разблокировка Web Audio по первому действию игрока
+  function unlockAudioOnce() {
+    SOUND.unlock();
+    document.removeEventListener("pointerdown", unlockAudioOnce, true);
+    document.removeEventListener("keydown", unlockAudioOnce, true);
+  }
+  document.addEventListener("pointerdown", unlockAudioOnce, true);
+  document.addEventListener("keydown", unlockAudioOnce, true);
+
   function curPanel() { return PANELS[panelIndex]; }
   function curPuzzles() { return PANELS[panelIndex].puzzles; }
 
   function store(key, val) {
     return SDK.store(key, val);
+  }
+
+  function updateSoundBtn() {
+    if (!soundBtn) return;
+    var off = SOUND.isMuted();
+    soundBtn.textContent = off ? "🔇" : "🔊";
+    soundBtn.classList.toggle("muted", off);
+    soundBtn.setAttribute("aria-pressed", String(!off));
+    soundBtn.setAttribute("aria-label", off ? "Включить звук" : "Выключить звук");
   }
 
   function isDone(p) { return store("done_" + p.id) === "1"; }
@@ -155,6 +181,8 @@
     if (saved && saved.length === N * N) {
       for (var i = 0; i < saved.length; i++) cells[i] = saved.charCodeAt(i) - 48 & 3;
     }
+    prevRowOk = [];
+    prevColOk = [];
     undo = [];
     solved = false;
     zoom = 1; tx = 0; ty = 0;
@@ -336,17 +364,22 @@
   }
   function refresh(fromMove) {
     var wasSolved = solved;
-    var i, r, c, ok = true;
+    var i, r, c, ok = true, newlyDoneLine = false;
     for (i = 0; i < cells.length; i++) if (cells[i] === 3) cells[i] = 0;
     var rowOk = [], colOk = [];
     for (r = 0; r < N; r++) {
       rowOk[r] = same(lineClue((function (r) { return function (k) { return cells[r * N + k] === 1; }; })(r), N), rowCl[r]);
+      if (fromMove && rowOk[r] && !prevRowOk[r]) newlyDoneLine = true;
       if (!rowOk[r]) ok = false;
     }
     for (c = 0; c < N; c++) {
       colOk[c] = same(lineClue((function (c) { return function (k) { return cells[k * N + c] === 1; }; })(c), N), colCl[c]);
+      if (fromMove && colOk[c] && !prevColOk[c]) newlyDoneLine = true;
       if (!colOk[c]) ok = false;
     }
+    prevRowOk = rowOk;
+    prevColOk = colOk;
+
     if (autoChk.checked) {
       for (r = 0; r < N; r++) for (c = 0; c < N; c++) {
         if (cells[r * N + c] === 0 && (rowOk[r] || colOk[c])) cells[r * N + c] = 3;
@@ -381,8 +414,13 @@
       justOpenedPanel = panelIndex;
       justOpenedIndex = pIndex;
       if (doneCountOf(curPanel()) === curPuzzles().length) {
+        SOUND.panelWin();
         panelAutoTimer = setTimeout(function () { openPanel(panelIndex); }, 950);
+      } else {
+        SOUND.win();
       }
+    } else if (fromMove && newlyDoneLine && !ok) {
+      SOUND.lineDone();
     }
   }
   function save() {
@@ -522,10 +560,78 @@
     refresh(true);
     save();
     if (!solved) {
+      SOUND.hint();
       flashCell(target.r, target.c);
       showStatus(target.msg);
     }
     return true;
+  }
+
+  /* ---------- сохранение открытки (PNG) ---------- */
+  function savePostcard(panObj) {
+    var img = new Image();
+    img.onload = function () {
+      var W = 900, H = 990, pad = 40;
+      var cv = document.createElement("canvas");
+      cv.width = W;
+      cv.height = H;
+      var ctx = cv.getContext("2d");
+
+      // Тёплая основа открытки
+      ctx.fillStyle = "#FAF6EB";
+      ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = "#DFD3BE";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(14, 14, W - 28, H - 28);
+
+      // Иллюстрация
+      var artSize = W - pad * 2;
+      ctx.drawImage(img, pad, pad, artSize, artSize);
+      ctx.strokeStyle = "rgba(42, 35, 28, 0.18)";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(pad, pad, artSize, artSize);
+
+      // Подпись картины
+      ctx.fillStyle = "#2A231C";
+      ctx.textAlign = "center";
+      ctx.font = '700 38px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+      ctx.fillText(panObj.title, W / 2, pad + artSize + 64);
+      ctx.fillStyle = "#7D6F61";
+      ctx.font = '500 22px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+      ctx.fillText("Мозаика", W / 2, pad + artSize + 98);
+
+      var filename = "mozaika-" + panObj.id + ".png";
+      var doneFeedback = function () {
+        if (!saveCardBtn) return;
+        var orig = saveCardBtn.textContent;
+        saveCardBtn.textContent = "Открытка сохранена!";
+        setTimeout(function () { saveCardBtn.textContent = orig; }, 2200);
+      };
+
+      if (cv.toBlob) {
+        cv.toBlob(function (blob) {
+          if (!blob) return;
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+          doneFeedback();
+        }, "image/png");
+      } else {
+        var a2 = document.createElement("a");
+        a2.href = cv.toDataURL("image/png");
+        a2.download = filename;
+        document.body.appendChild(a2);
+        a2.click();
+        document.body.removeChild(a2);
+        doneFeedback();
+      }
+    };
+    img.src = panObj.art;
   }
 
   /* ---------- указатель: рисование и жесты ---------- */
@@ -548,6 +654,9 @@
     cells[i] = stroke.target;
     stroke.count++;
     paint(i);
+    if (stroke.target === 1) SOUND.tile();
+    else if (stroke.target === 2) SOUND.cross();
+    else SOUND.erase();
   }
   var lens = $("lens"), lctx = lens.getContext("2d"), lensCol = null, lensShown = false;
   function lensOn(e, r, c) {
@@ -736,6 +845,13 @@
   mFill.addEventListener("click", function () { setMode("fill"); });
   mCross.addEventListener("click", function () { setMode("cross"); });
   mPan.addEventListener("click", function () { setMode("pan"); });
+  if (soundBtn) {
+    soundBtn.addEventListener("click", function () {
+      SOUND.unlock();
+      SOUND.toggle();
+      updateSoundBtn();
+    });
+  }
   if (hintBtn) {
     hintBtn.addEventListener("click", function () {
       if (solved || adBusy) return;
@@ -863,11 +979,12 @@
     var complete = count === list.length;
     host.classList.toggle("complete", complete);
     $("panelBanner").classList.toggle("on", complete);
+    if (saveCardBtn) saveCardBtn.classList.toggle("on", complete);
     $("panelProgress").textContent = complete
       ? "Открыты все " + list.length + " фрагментов"
       : "Собрано фрагментов: " + count + " из " + list.length;
     $("panelHint").textContent = complete
-      ? "Нажмите на любой фрагмент, чтобы переиграть его, или выберите другую картину выше."
+      ? "Нажмите на любой фрагмент, чтобы переиграть его, или сохраните картину на память."
       : "Нажмите на фрагмент, чтобы открыть его уровень. После решения всех девяти уровней картина соберётся целиком.";
     if (viewPanelIndex === justOpenedPanel) {
       justOpenedPanel = -1;
@@ -883,6 +1000,11 @@
     syncGameplay();
   }
   panelBtn.addEventListener("click", function () { openPanel(panelIndex); });
+  if (saveCardBtn) {
+    saveCardBtn.addEventListener("click", function () {
+      savePostcard(PANELS[viewPanelIndex]);
+    });
+  }
 
   var resetPanelBtn = $("resetPanelBtn");
   resetPanelBtn.addEventListener("click", function () {
@@ -997,6 +1119,8 @@
   }
 
   SDK.init().then(function () {
+    SOUND.init(SDK);
+    updateSoundBtn();
     if (store("auto") === "0") autoChk.checked = false;
     var lp = parseInt(store("last_panel"), 10);
     var startPan = lp >= 0 && lp < PANELS.length ? lp : 0;
