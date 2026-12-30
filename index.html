@@ -12,6 +12,7 @@
   <h1>Мозаика</h1>
   <button class="help-btn" id="panelBtn" type="button">Картина</button>
   <div class="sizes" id="sizes"><button type="button" id="lvBtn">Уровни</button></div>
+  <button class="help-btn" id="soundBtn" type="button" aria-label="Выключить звук" aria-pressed="true">🔊</button>
   <button class="help-btn" id="helpBtn" type="button" aria-label="Как играть">?</button>
 </header>
 
@@ -70,6 +71,7 @@
   <div id="panelArt" class="panel-art" aria-label="Общая картина из девяти фрагментов"></div>
   <p id="panelHint">Нажмите на любой фрагмент, чтобы открыть его уровень.</p>
   <div class="dfoot">
+    <button type="button" id="saveCardBtn" class="card-btn">Сохранить открытку</button>
     <button type="button" id="resetPanelBtn" class="ghost">Сбросить картину</button>
     <form method="dialog"><button>Закрыть</button></form>
   </div>
@@ -89,6 +91,7 @@
 </dialog>
 
 <script src="js/sdk.js"></script>
+<script src="js/sound.js"></script>
 <script src="levels/panels.js"></script>
 <script src="js/app.js"></script>
 </body>
