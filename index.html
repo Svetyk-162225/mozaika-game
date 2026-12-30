@@ -65,7 +65,11 @@
     <h2 id="panelTitle">Уютный сад</h2>
     <form method="dialog"><button class="mx" aria-label="Закрыть">×</button></form>
   </div>
-  <div id="panelTabs" class="panel-tabs" role="tablist" aria-label="Выбор картины"></div>
+  <div id="panelNav" class="panel-nav">
+    <button type="button" id="prevPanelBtn" class="pnav-arrow" aria-label="Предыдущая картина">◀</button>
+    <select id="panelSelect" class="pnav-select" aria-label="Выбор картины"></select>
+    <button type="button" id="nextPanelBtn" class="pnav-arrow" aria-label="Следующая картина">▶</button>
+  </div>
   <div id="panelBanner">Картина «Уютный сад» собрана целиком!</div>
   <p id="panelProgress" aria-live="polite"></p>
   <div id="panelArt" class="panel-art" aria-label="Общая картина из девяти фрагментов"></div>
@@ -93,6 +97,7 @@
 <script src="js/sdk.js"></script>
 <script src="js/sound.js"></script>
 <script src="levels/panels.js"></script>
+<script src="levels/panel-winter.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
