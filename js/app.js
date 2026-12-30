@@ -28,6 +28,8 @@
   var zoomIn = $("zoomIn"), zoomOut = $("zoomOut"), autoChk = $("autoChk"), resetBtn = $("resetBtn");
   var mPan = $("mPan"), mini = $("mini"), miniV = $("miniV"), panelBtn = $("panelBtn");
   var soundBtn = $("soundBtn"), saveCardBtn = $("saveCardBtn");
+  var panelNav = $("panelNav"), panelSelect = $("panelSelect");
+  var prevPanelBtn = $("prevPanelBtn"), nextPanelBtn = $("nextPanelBtn");
   var menu = $("menu"), menuBody = $("menuBody"), panel = $("panel"), helpDlg = $("help");
   var bandR = -1, bandC = -1, shown = [], winRect = null, live = 1, pan = null;
 
@@ -577,21 +579,18 @@
       cv.height = H;
       var ctx = cv.getContext("2d");
 
-      // Тёплая основа открытки
       ctx.fillStyle = "#FAF6EB";
       ctx.fillRect(0, 0, W, H);
       ctx.strokeStyle = "#DFD3BE";
       ctx.lineWidth = 4;
       ctx.strokeRect(14, 14, W - 28, H - 28);
 
-      // Иллюстрация
       var artSize = W - pad * 2;
       ctx.drawImage(img, pad, pad, artSize, artSize);
       ctx.strokeStyle = "rgba(42, 35, 28, 0.18)";
       ctx.lineWidth = 3;
       ctx.strokeRect(pad, pad, artSize, artSize);
 
-      // Подпись картины
       ctx.fillStyle = "#2A231C";
       ctx.textAlign = "center";
       ctx.font = '700 38px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
@@ -917,39 +916,45 @@
     return (pIndex + 1) % n;
   }
 
-  /* ---------- галерея и окно картины ---------- */
-  function buildPanelTabs() {
-    var tabs = $("panelTabs");
-    if (!tabs) return;
-    tabs.textContent = "";
-    tabs.style.display = PANELS.length > 1 ? "" : "none";
+  /* ---------- компактный переключатель и окно картины ---------- */
+  function switchViewPanel(idx) {
+    var target = (idx + PANELS.length) % PANELS.length;
+    if (viewPanelIndex === target) return;
+    viewPanelIndex = target;
+    panelResetArmed = 0;
+    clearTimeout(panelResetTimer);
+    $("resetPanelBtn").textContent = "Сбросить картину";
+    buildPanel();
+  }
+  function buildPanelNav() {
+    if (!panelNav || !panelSelect) return;
+    panelNav.style.display = PANELS.length > 1 ? "" : "none";
+    panelSelect.textContent = "";
     PANELS.forEach(function (panObj, idx) {
       var cnt = doneCountOf(panObj), total = panObj.puzzles.length;
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.setAttribute("role", "tab");
-      btn.setAttribute("aria-selected", String(idx === viewPanelIndex));
-      if (cnt === total) btn.className = "done";
-      var label = document.createElement("span");
-      label.textContent = panObj.title;
-      var cntEl = document.createElement("span");
-      cntEl.className = "pt-cnt";
-      cntEl.textContent = cnt === total ? "✓" : (cnt + "/" + total);
-      btn.appendChild(label);
-      btn.appendChild(cntEl);
-      btn.addEventListener("click", function () {
-        if (viewPanelIndex === idx) return;
-        viewPanelIndex = idx;
-        panelResetArmed = 0;
-        clearTimeout(panelResetTimer);
-        $("resetPanelBtn").textContent = "Сбросить картину";
-        buildPanel();
-      });
-      tabs.appendChild(btn);
+      var opt = document.createElement("option");
+      opt.value = String(idx);
+      opt.textContent = (idx + 1) + "/" + PANELS.length + " · " + panObj.title + (cnt === total ? " ✓" : " (" + cnt + "/" + total + ")");
+      if (idx === viewPanelIndex) opt.selected = true;
+      panelSelect.appendChild(opt);
+    });
+    panelSelect.value = String(viewPanelIndex);
+  }
+  if (prevPanelBtn) {
+    prevPanelBtn.addEventListener("click", function () { switchViewPanel(viewPanelIndex - 1); });
+  }
+  if (nextPanelBtn) {
+    nextPanelBtn.addEventListener("click", function () { switchViewPanel(viewPanelIndex + 1); });
+  }
+  if (panelSelect) {
+    panelSelect.addEventListener("change", function () {
+      var idx = parseInt(panelSelect.value, 10);
+      if (!isNaN(idx)) switchViewPanel(idx);
     });
   }
+
   function buildPanel() {
-    buildPanelTabs();
+    buildPanelNav();
     var panObj = PANELS[viewPanelIndex];
     var list = panObj.puzzles;
     var host = $("panelArt"), count = 0;
