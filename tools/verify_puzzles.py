@@ -6,17 +6,17 @@ from pathlib import Path
 text = Path("levels/panels.js").read_text(encoding="utf-8")
 
 puzzles = []
-m_sets = re.search(r"var\s+PUZZLE_SETS\s*=\s*(\{.*?\});", text, re.S)
-if m_sets:
-    sets = json.loads(m_sets.group(1))
-    for group in sets.values():
-        puzzles.extend(group)
+m_multi = re.search(r"var\s+PANELS_PUZZLES\s*=\s*(\{.*?\});", text, re.S)
+if m_multi:
+    panels_map = json.loads(m_multi.group(1))
+    for panel_puzzles in panels_map.values():
+        puzzles.extend(panel_puzzles)
 else:
-    m_arr = re.search(r"var\s+PUZZLES\s*=\s*(\[.*?\]);", text, re.S)
-    if not m_arr:
-        print("ERROR: PUZZLE_SETS or PUZZLES not found in levels/panels.js")
+    m_single = re.search(r"var\s+PUZZLES\s*=\s*(\[.*?\]);", text, re.S)
+    if not m_single:
+        print("ERROR: PANELS_PUZZLES or PUZZLES not found in levels/panels.js")
         sys.exit(1)
-    puzzles = json.loads(m_arr.group(1))
+    puzzles = json.loads(m_single.group(1))
 
 
 def clues(line):
@@ -87,9 +87,19 @@ def solve_logic(rc, cc):
 
 
 ok = True
+seen_ids = set()
 for p in puzzles:
+    pid = p["id"]
+    if pid in seen_ids:
+        print(f"ERROR: duplicate id {pid}")
+        ok = False
+    seen_ids.add(pid)
     grid = [[0 if ch == "." else 1 for ch in row] for row in p["rows"]]
     h, w = len(grid), len(grid[0])
+    if any(len(r) != w for r in grid):
+        print(f"ERROR: jagged rows in {pid}")
+        ok = False
+        continue
     rc = [clues(r) for r in grid]
     cc = [clues([grid[r][c] for r in range(h)]) for c in range(w)]
     filled = sum(sum(r) for r in grid)
@@ -101,6 +111,6 @@ for p in puzzles:
     status = "OK" if (exact and empty == 0) else "FAIL"
     if status != "OK":
         ok = False
-    print(f"{p['id']:13} | {p['name']:12} | {w}x{h} | {dens:5.1f}% | empty={empty} | logic_unique={exact} | {status}")
+    print(f"{pid:14} | {p['name']:12} | {w}x{h} | {dens:5.1f}% | empty={empty} | logic_unique={exact} | {status}")
 
 sys.exit(0 if ok else 1)
