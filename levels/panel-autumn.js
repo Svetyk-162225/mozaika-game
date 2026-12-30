@@ -219,8 +219,8 @@
       "name": "Корзинка",
       "bg": "#F6ECDA",
       "rows": [
-        "...bbbb...",
-        "..b....b..",
+        "..bbbbbb..",
+        ".bb....bb.",
         ".b..oo..b.",
         ".b.oooo.b.",
         "bbbbbbbbbb",
