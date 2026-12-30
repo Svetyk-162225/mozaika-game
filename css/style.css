@@ -90,7 +90,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); ou
 .top {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   padding: 10px 12px 6px;
   width: 100%;
   max-width: 780px;
@@ -130,6 +130,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); ou
   white-space: nowrap;
   flex-shrink: 0;
 }
+#soundBtn { padding: 6px; font-size: 1rem; line-height: 1; }
+#soundBtn.muted { opacity: .6; }
 #panelBtn.ready {
   border-color: var(--accent);
   box-shadow: inset 0 0 0 1px var(--accent);
@@ -427,6 +429,17 @@ dialog button.ghost {
   color: var(--ink);
   border: 1px solid var(--btn-edge);
 }
+dialog button.card-btn {
+  display: none;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+dialog button.card-btn.on {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
 
 .panel-tabs {
   display: flex;
@@ -486,7 +499,7 @@ dialog button.ghost {
 .mini { position: relative; border: 1px solid var(--grout-strong); border-radius: 3px; background: var(--surface); opacity: 0; transition: opacity .15s; }
 .mini.on { opacity: 1; }
 .mini i { position: absolute; box-sizing: border-box; border: 2px solid var(--accent); border-radius: 2px; background: var(--band); }
-#lvBtn { max-width: 42vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#lvBtn { max-width: 34vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #menu, #panel { width: min(92vw, 500px); max-height: 86vh; overflow: auto; padding-top: 0; }
 #menu .mleg { font-size: .8rem; color: var(--muted); margin: 0 0 2px; }
 #menu .dots { font-size: .68rem; letter-spacing: 1px; color: var(--tile); }
@@ -574,9 +587,11 @@ dialog button.ghost {
 #panelHint { font-size: .9rem; color: var(--muted); text-align: center; }
 
 @media (max-width: 420px) {
-  .top { gap: 5px; padding: 8px 8px 4px; }
-  .top h1 { font-size: .98rem; }
-  .help-btn, .sizes button { padding: 6px 8px; font-size: .86rem; min-height: 36px; min-width: 36px; }
+  .top { gap: 4px; padding: 8px 6px 4px; }
+  .top h1 { font-size: .94rem; }
+  .help-btn, .sizes button { padding: 5px 7px; font-size: .82rem; min-height: 36px; min-width: 34px; }
+  #soundBtn { padding: 4px; font-size: .95rem; }
+  #lvBtn { max-width: 26vw; }
 }
 
 /* Landscape phone — поле на всю высоту слева, статус и инструменты в правой колонке */
@@ -598,6 +613,7 @@ dialog button.ghost {
   .top h1 { font-size: .95rem; }
   .sizes button, .help-btn { min-height: 32px; padding: 3px 8px; font-size: .84rem; }
   .help-btn { min-width: 32px; }
+  #soundBtn { padding: 3px; font-size: .9rem; }
   .area {
     grid-column: 1;
     grid-row: 2 / 4;
