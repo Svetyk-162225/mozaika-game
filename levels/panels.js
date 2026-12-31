@@ -162,13 +162,13 @@
   var KITCHEN_SVG = [
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">',
     '<defs>',
-      '<linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">',
+      '<linearGradient id="kwall" x1="0" y1="0" x2="0" y2="1">',
         '<stop offset="0%" stop-color="#F7EBD5"/>',
-        '<stop offset="100%" stop-color="#EAD4B2"/>',
+        '<stop offset="100%" stop-color="#E7CFA8"/>',
       '</linearGradient>',
-      '<linearGradient id="table" x1="0" y1="0" x2="0" y2="1">',
-        '<stop offset="0%" stop-color="#D9A875"/>',
-        '<stop offset="100%" stop-color="#B07A49"/>',
+      '<linearGradient id="kwin" x1="0" y1="0" x2="0" y2="1">',
+        '<stop offset="0%" stop-color="#8FD0EE"/>',
+        '<stop offset="100%" stop-color="#D7F0E4"/>',
       '</linearGradient>',
       '<pattern id="tilebg" width="20" height="20" patternUnits="userSpaceOnUse">',
         '<rect width="20" height="20" fill="#F9F2E4"/>',
@@ -176,94 +176,133 @@
       '</pattern>',
       '<pattern id="cloth" width="20" height="20" patternUnits="userSpaceOnUse">',
         '<rect width="20" height="20" fill="#FAF4E8"/>',
-        '<rect width="10" height="10" fill="#E8B8A8" opacity="0.55"/>',
-        '<rect x="10" y="10" width="10" height="10" fill="#E8B8A8" opacity="0.55"/>',
+        '<rect width="10" height="10" fill="#E8B2A2" opacity="0.6"/>',
+        '<rect x="10" y="10" width="10" height="10" fill="#E8B2A2" opacity="0.6"/>',
       '</pattern>',
       '<pattern id="mosaic" width="10" height="10" patternUnits="userSpaceOnUse">',
         '<path d="M10 0H0V10" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="0.9"/>',
         '<path d="M0 10H10V0" fill="none" stroke="rgba(42,35,28,0.16)" stroke-width="0.9"/>',
       '</pattern>',
     '</defs>',
-    '<rect width="300" height="168" fill="url(#wall)"/>',
-    '<rect y="84" width="300" height="84" fill="url(#tilebg)"/>',
-    '<rect y="166" width="300" height="134" fill="url(#table)"/>',
-    '<path d="M0 206 Q75 196 150 206 T300 206 V300 H0 Z" fill="url(#cloth)"/>',
-    '<path d="M0 206 Q75 196 150 206 T300 206" fill="none" stroke="#D18F7C" stroke-width="3"/>',
-    '<rect x="0" y="82" width="300" height="10" fill="#8B5A3C"/>',
-    '<rect x="0" y="82" width="300" height="3" fill="#B07A56"/>',
-    '<g transform="translate(48,54)">',
-      '<path d="M-8 -18 Q-12 -28 -6 -36 M6 -18 Q2 -28 8 -36" fill="none" stroke="#FFFDF6" stroke-width="3" stroke-linecap="round" opacity="0.85"/>',
-      '<path d="M14 -4 Q26 -4 26 7 Q26 18 14 18" fill="none" stroke="#C43B3B" stroke-width="4.5"/>',
-      '<rect x="-18" y="-12" width="34" height="36" rx="5" fill="#D94E4E"/>',
-      '<circle cx="-8" cy="4" r="3" fill="#FAF6EB"/><circle cx="4" cy="10" r="3" fill="#FAF6EB"/><circle cx="4" cy="-2" r="2.5" fill="#FAF6EB"/>',
-      '<ellipse cx="-1" cy="26" rx="24" ry="4" fill="#FAF6EB" stroke="#D9C7AE" stroke-width="1.5"/>',
+
+    // Стена и кафельный фартук
+    '<rect width="300" height="170" fill="url(#kwall)"/>',
+    '<rect y="114" width="300" height="58" fill="url(#tilebg)"/>',
+    '<rect y="166" width="300" height="14" fill="#B07A49"/>',
+
+    // Солнечное кухонное окно слева (пересекает сектора 1 и 4)
+    '<g>',
+      '<rect x="14" y="14" width="96" height="96" rx="3" fill="url(#kwin)" stroke="#FAF6EB" stroke-width="5"/>',
+      '<circle cx="42" cy="96" r="22" fill="#6DB367"/><circle cx="84" cy="100" r="24" fill="#5BA460"/>',
+      '<circle cx="84" cy="36" r="12" fill="#FAD24B"/>',
+      '<line x1="62" y1="14" x2="62" y2="110" stroke="#FAF6EB" stroke-width="4"/>',
+      '<line x1="14" y1="62" x2="110" y2="62" stroke="#FAF6EB" stroke-width="4"/>',
+      '<path d="M10 14 Q36 28 18 82 H8 Z" fill="#E87A90" opacity="0.88"/>',
+      '<path d="M114 14 Q88 28 106 82 H116 Z" fill="#E87A90" opacity="0.88"/>',
+      '<rect x="8" y="108" width="108" height="7" rx="2" fill="#FAF6EB"/>',
     '</g>',
-    '<g transform="translate(150,58)">',
-      '<polygon points="-18,4 18,4 13,24 -13,24" fill="#C79663"/>',
-      '<path d="M-12 4 V24 M-4 4 V24 M4 4 V24 M12 4 V24" stroke="#A67445" stroke-width="1.5"/>',
-      '<path d="M-22 6 C-24 -12 -10 -20 0 -20 C10 -20 24 -12 22 6 Z" fill="#E87A90"/>',
-      '<circle cx="-9" cy="-6" r="2.2" fill="#FFFDF6"/><circle cx="8" cy="-4" r="2.2" fill="#FFFDF6"/><circle cx="0" cy="-12" r="2" fill="#F5C542"/>',
-      '<circle cx="0" cy="-24" r="6" fill="#D93E45"/>',
-      '<circle cx="-2" cy="-26" r="1.8" fill="#FFF5E6"/>',
+
+    // Деревянная полка справа (сектора 2 и 3) с чайником, банкой и тарелками
+    '<g>',
+      '<rect x="132" y="84" width="156" height="9" rx="2" fill="#8B5A3C"/>',
+      '<rect x="142" y="93" width="6" height="14" fill="#6E442B"/>',
+      '<rect x="272" y="93" width="6" height="14" fill="#6E442B"/>',
+      // Декоративная тарелка на полке
+      '<circle cx="158" cy="64" r="18" fill="#FAF6EB" stroke="#4E8BB8" stroke-width="3"/>',
+      '<circle cx="158" cy="64" r="8" fill="#7CC6E8" opacity="0.5"/>',
+      // Голубой чайник на полке
+      '<g transform="translate(212,62)">',
+        '<path d="M-13 6 Q-27 0 -25 -10" fill="none" stroke="#4E8BB8" stroke-width="5" stroke-linecap="round"/>',
+        '<path d="M13 -6 Q27 -6 27 5 Q27 16 13 14" fill="none" stroke="#3D749E" stroke-width="4"/>',
+        '<ellipse cx="0" cy="6" rx="18" ry="16" fill="#4E8BB8"/>',
+        '<ellipse cx="-6" cy="2" rx="4" ry="7" fill="#7CC6E8" opacity="0.65"/>',
+        '<ellipse cx="0" cy="-10" rx="11" ry="4" fill="#3D749E"/>',
+        '<circle cx="0" cy="-15" r="4" fill="#7CC6E8"/>',
+      '</g>',
+      // Маленькая баночка со специями
+      '<rect x="256" y="54" width="22" height="30" rx="5" fill="#F5C542"/>',
+      '<rect x="254" y="48" width="26" height="7" rx="2" fill="#D94E4E"/>',
     '</g>',
-    '<g transform="translate(248,54)">',
-      '<path d="M-16 8 Q-34 2 -32 -12" fill="none" stroke="#4E8BB8" stroke-width="6" stroke-linecap="round"/>',
-      '<path d="M16 -8 Q34 -8 34 6 Q34 20 16 18" fill="none" stroke="#3D749E" stroke-width="5"/>',
-      '<ellipse cx="0" cy="8" rx="22" ry="20" fill="#4E8BB8"/>',
-      '<ellipse cx="-7" cy="2" rx="5" ry="9" fill="#7CC6E8" opacity="0.65"/>',
-      '<ellipse cx="0" cy="-12" rx="14" ry="5" fill="#3D749E"/>',
-      '<circle cx="0" cy="-19" r="5" fill="#7CC6E8"/>',
+
+    // Красная кастрюля на задней столешнице (центр, пар поднимается вверх)
+    '<g transform="translate(154,148)">',
+      '<path d="M-8 -28 Q-12 -38 -6 -46 M8 -28 Q4 -38 10 -46" fill="none" stroke="#FFFDF6" stroke-width="3" stroke-linecap="round" opacity="0.85"/>',
+      '<rect x="-28" y="-8" width="8" height="7" rx="2" fill="#8B5A3C"/>',
+      '<rect x="20" y="-8" width="8" height="7" rx="2" fill="#8B5A3C"/>',
+      '<rect x="-22" y="-10" width="44" height="32" rx="5" fill="#D94E4E"/>',
+      '<path d="M-24 -10 Q0 -22 24 -10 Z" fill="#C43B3B"/>',
+      '<circle cx="0" cy="-19" r="4" fill="#8B5A3C"/>',
     '</g>',
-    '<g transform="translate(52,150)">',
-      '<rect x="-18" y="34" width="36" height="8" rx="2" fill="#C98A2B"/>',
-      '<rect x="-8" y="22" width="16" height="14" fill="#D99B34"/>',
-      '<ellipse cx="0" cy="2" rx="24" ry="26" fill="#F0B83D"/>',
-      '<ellipse cx="-8" cy="-2" rx="6" ry="15" fill="#FFF0A8" opacity="0.55"/>',
-      '<path d="M-22 -8 Q-34 -8 -34 2 Q-34 12 -22 10 M22 -8 Q34 -8 34 2 Q34 12 22 10" fill="none" stroke="#7D4F32" stroke-width="4"/>',
-      '<rect x="-14" y="-30" width="28" height="8" rx="2" fill="#D99B34"/>',
-      '<rect x="-8" y="-40" width="16" height="12" fill="#F0B83D"/>',
-      '<path d="M0 10 H12 V16" fill="none" stroke="#8B5A3C" stroke-width="4" stroke-linecap="round"/>',
+
+    // Широкий обеденный стол со скатертью (занимает всю нижнюю половину)
+    '<polygon points="0,180 300,180 300,300 0,300" fill="url(#cloth)"/>',
+    '<rect y="176" width="300" height="8" fill="#D9A875"/>',
+    '<path d="M0 284 Q30 296 60 284 T120 284 T180 284 T240 284 T300 284 V300 H0 Z" fill="#B07A49"/>',
+
+    // Золотой самовар слева на столе (пересекает сектора 4 и 7)
+    '<g transform="translate(56,184)">',
+      '<ellipse cx="0" cy="40" rx="28" ry="7" fill="#8B5A3C" opacity="0.25"/>',
+      '<path d="M-4 -46 Q-8 -58 -2 -66 M6 -46 Q2 -58 8 -66" fill="none" stroke="#FFFDF6" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>',
+      '<rect x="-18" y="30" width="36" height="8" rx="2" fill="#C98A2B"/>',
+      '<rect x="-8" y="18" width="16" height="14" fill="#D99B34"/>',
+      '<ellipse cx="0" cy="0" rx="23" ry="25" fill="#F0B83D"/>',
+      '<ellipse cx="-7" cy="-3" rx="6" ry="14" fill="#FFF0A8" opacity="0.55"/>',
+      '<path d="M-21 -8 Q-32 -8 -32 2 Q-32 10 -21 8 M21 -8 Q32 -8 32 2 Q32 10 21 8" fill="none" stroke="#7D4F32" stroke-width="3.5"/>',
+      '<rect x="-13" y="-30" width="26" height="8" rx="2" fill="#D99B34"/>',
+      '<rect x="-7" y="-38" width="14" height="10" fill="#F0B83D"/>',
+      '<path d="M0 8 H12 V14" fill="none" stroke="#8B5A3C" stroke-width="3.5" stroke-linecap="round"/>',
     '</g>',
-    '<g transform="translate(150,156)">',
-      '<path d="M-10 -34 Q-14 -44 -8 -52 M8 -34 Q4 -44 10 -52" fill="none" stroke="#FFFDF6" stroke-width="3" stroke-linecap="round" opacity="0.85"/>',
-      '<rect x="-34" y="-8" width="10" height="8" rx="3" fill="#8B5A3C"/>',
-      '<rect x="24" y="-8" width="10" height="8" rx="3" fill="#8B5A3C"/>',
-      '<rect x="-26" y="-12" width="52" height="38" rx="6" fill="#D94E4E"/>',
-      '<rect x="-20" y="-6" width="8" height="24" rx="3" fill="#F28A8A" opacity="0.45"/>',
-      '<path d="M-28 -12 Q0 -26 28 -12 Z" fill="#C43B3B"/>',
-      '<circle cx="0" cy="-22" r="5" fill="#8B5A3C"/>',
+
+    // Красная чашка в горошек перед самоваром
+    '<g transform="translate(64,252)">',
+      '<ellipse cx="0" cy="14" rx="22" ry="5" fill="#FAF6EB" stroke="#D9C7AE" stroke-width="1.5"/>',
+      '<path d="M11 -4 Q21 -4 21 4 Q21 12 11 11" fill="none" stroke="#C43B3B" stroke-width="3.5"/>',
+      '<rect x="-14" y="-10" width="27" height="24" rx="4" fill="#D94E4E"/>',
+      '<circle cx="-6" cy="0" r="2.2" fill="#FAF6EB"/><circle cx="4" cy="5" r="2.2" fill="#FAF6EB"/><circle cx="4" cy="-4" r="2" fill="#FAF6EB"/>',
     '</g>',
-    '<g transform="translate(248,154)">',
-      '<rect x="-22" y="-14" width="44" height="44" rx="10" fill="#F5B838"/>',
-      '<rect x="-16" y="-4" width="32" height="22" rx="3" fill="#FAF6EB"/>',
-      '<circle cx="0" cy="7" r="6" fill="#E88B38"/>',
-      '<rect x="-18" y="-22" width="36" height="9" rx="2" fill="#D94E4E"/>',
-      '<rect x="-20" y="-30" width="40" height="10" rx="3" fill="#8B5A3C"/>',
-      '<circle cx="0" cy="-33" r="4" fill="#B07A56"/>',
+
+    // Праздничный торт на подставке в центре стола (сектора 5 и 8)
+    '<g transform="translate(154,234)">',
+      '<ellipse cx="0" cy="30" rx="38" ry="8" fill="#8B5A3C" opacity="0.22"/>',
+      '<rect x="-7" y="16" width="14" height="12" fill="#FAF6EB"/>',
+      '<ellipse cx="0" cy="28" rx="20" ry="5" fill="#E8DCC8"/>',
+      '<ellipse cx="0" cy="16" rx="36" ry="7" fill="#FAF6EB" stroke="#D9C7AE" stroke-width="1.5"/>',
+      '<rect x="-28" y="-8" width="56" height="24" rx="4" fill="#D9A066"/>',
+      '<rect x="-28" y="1" width="56" height="5" fill="#D94E4E"/>',
+      '<rect x="-20" y="-26" width="40" height="18" rx="4" fill="#E87A90"/>',
+      '<path d="M-20 -18 Q-12 -12 -4 -18 T12 -18 T20 -18" fill="none" stroke="#FAF6EB" stroke-width="2.5"/>',
+      '<rect x="-2.5" y="-38" width="5" height="12" rx="1" fill="#FAF6EB"/>',
+      '<ellipse cx="0" cy="-43" rx="3.5" ry="6" fill="#F5C542"/>',
     '</g>',
-    '<g transform="translate(52,248)">',
-      '<path d="M14 -14 Q32 -14 32 4 Q32 22 14 20" fill="none" stroke="#3D749E" stroke-width="5"/>',
-      '<path d="M-16 -28 L-24 -22 L-14 -16 V-4 C-24 4 -24 24 -12 32 H12 C24 24 24 4 14 -4 V-28 Z" fill="#4E8BB8"/>',
-      '<ellipse cx="-6" cy="10" rx="5" ry="12" fill="#7CC6E8" opacity="0.55"/>',
-      '<ellipse cx="0" cy="-28" rx="15" ry="4" fill="#7CC6E8"/>',
+
+    // Кекс с вишенкой рядом с тортом
+    '<g transform="translate(110,256)">',
+      '<polygon points="-12,2 12,2 9,15 -9,15" fill="#C79663"/>',
+      '<path d="M-14 4 C-15 -9 -6 -14 0 -14 C6 -14 15 -9 14 4 Z" fill="#E87A90"/>',
+      '<circle cx="0" cy="-16" r="4" fill="#D93E45"/>',
     '</g>',
-    '<g transform="translate(150,254)">',
-      '<ellipse cx="0" cy="26" rx="36" ry="7" fill="#8B5A3C"/>',
-      '<rect x="-28" y="0" width="56" height="26" rx="4" fill="#D9A066"/>',
-      '<rect x="-28" y="10" width="56" height="5" fill="#D94E4E"/>',
-      '<rect x="-20" y="-20" width="40" height="20" rx="4" fill="#E87A90"/>',
-      '<path d="M-20 -12 Q-12 -6 -4 -12 T12 -12 T20 -12" fill="none" stroke="#FAF6EB" stroke-width="3"/>',
-      '<rect x="-3" y="-34" width="6" height="14" rx="1" fill="#FAF6EB"/>',
-      '<ellipse cx="0" cy="-40" rx="4" ry="7" fill="#F5C542"/>',
-      '<ellipse cx="0" cy="-39" rx="2" ry="4" fill="#E88B38"/>',
+
+    // Голубой кувшин, банка мёда и спелая груша справа на столе (сектора 6 и 9)
+    '<g transform="translate(260,188)">',
+      '<path d="M12 -12 Q26 -12 26 4 Q26 18 12 16" fill="none" stroke="#3D749E" stroke-width="4.5"/>',
+      '<path d="M-14 -24 L-20 -19 L-12 -14 V-4 C-20 4 -20 22 -10 28 H10 C20 22 20 4 12 -4 V-24 Z" fill="#4E8BB8"/>',
+      '<ellipse cx="-5" cy="8" rx="4" ry="10" fill="#7CC6E8" opacity="0.55"/>',
+      '<ellipse cx="0" cy="-24" rx="13" ry="3.5" fill="#7CC6E8"/>',
     '</g>',
-    '<g transform="translate(248,254)">',
-      '<ellipse cx="0" cy="24" rx="32" ry="7" fill="#FAF6EB" stroke="#D9C7AE" stroke-width="2"/>',
-      '<path d="M0 -24 C10 -24 12 -10 18 2 C24 14 16 26 0 26 C-16 26 -24 14 -18 2 C-12 -10 -10 -24 0 -24 Z" fill="#E8C23A"/>',
-      '<ellipse cx="-7" cy="8" rx="4" ry="9" transform="rotate(-12 -7 8)" fill="#FFF4B8" opacity="0.7"/>',
-      '<path d="M0 -24 Q2 -34 6 -36" fill="none" stroke="#7D4F32" stroke-width="3.5" stroke-linecap="round"/>',
-      '<ellipse cx="12" cy="-30" rx="9" ry="5" transform="rotate(-24 12 -30)" fill="#4E8C57"/>',
+    '<g transform="translate(224,228)">',
+      '<rect x="-17" y="-10" width="34" height="34" rx="8" fill="#F5B838"/>',
+      '<rect x="-12" y="-2" width="24" height="17" rx="2" fill="#FAF6EB"/>',
+      '<circle cx="0" cy="6" r="4.5" fill="#E88B38"/>',
+      '<rect x="-14" y="-17" width="28" height="7" rx="2" fill="#D94E4E"/>',
+      '<rect x="-16" y="-23" width="32" height="7" rx="2" fill="#8B5A3C"/>',
     '</g>',
+    '<g transform="translate(256,258)">',
+      '<ellipse cx="0" cy="14" rx="24" ry="6" fill="#FAF6EB" stroke="#D9C7AE" stroke-width="1.5"/>',
+      '<path d="M0 -18 C7 -18 8 -8 12 1 C16 10 11 17 0 17 C-11 17 -16 10 -12 1 C-8 -8 -7 -18 0 -18 Z" fill="#E8C23A"/>',
+      '<path d="M0 -18 Q2 -25 5 -26" fill="none" stroke="#7D4F32" stroke-width="2.5" stroke-linecap="round"/>',
+      '<ellipse cx="9" cy="-22" rx="7" ry="3.5" transform="rotate(-24 9 -22)" fill="#4E8C57"/>',
+    '</g>',
+
     '<rect width="300" height="300" fill="url(#mosaic)"/>',
     '</svg>'
   ].join("");
@@ -272,18 +311,18 @@
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">',
     '<defs>',
       '<linearGradient id="ssky" x1="0" y1="0" x2="0" y2="1">',
-        '<stop offset="0%" stop-color="#76C2E8"/>',
-        '<stop offset="70%" stop-color="#BBE4F5"/>',
-        '<stop offset="100%" stop-color="#F7E8C6"/>',
+        '<stop offset="0%" stop-color="#6BBCE6"/>',
+        '<stop offset="72%" stop-color="#BEE6F6"/>',
+        '<stop offset="100%" stop-color="#FAF0D2"/>',
       '</linearGradient>',
       '<linearGradient id="water" x1="0" y1="0" x2="0" y2="1">',
-        '<stop offset="0%" stop-color="#3585B2"/>',
-        '<stop offset="55%" stop-color="#4AA4C8"/>',
-        '<stop offset="100%" stop-color="#77C8D8"/>',
+        '<stop offset="0%" stop-color="#2E7FAD"/>',
+        '<stop offset="55%" stop-color="#48A2C6"/>',
+        '<stop offset="100%" stop-color="#76CAD9"/>',
       '</linearGradient>',
       '<linearGradient id="sand" x1="0" y1="0" x2="0" y2="1">',
-        '<stop offset="0%" stop-color="#F2D8A2"/>',
-        '<stop offset="100%" stop-color="#D9B172"/>',
+        '<stop offset="0%" stop-color="#F4DBA4"/>',
+        '<stop offset="100%" stop-color="#D6AA69"/>',
       '</linearGradient>',
       '<pattern id="mosaic" width="10" height="10" patternUnits="userSpaceOnUse">',
         '<path d="M10 0H0V10" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="0.9"/>',
@@ -291,652 +330,77 @@
       '</pattern>',
     '</defs>',
 
-    // Небо, море и песчаный берег
-    '<rect width="300" height="114" fill="url(#ssky)"/>',
-    '<rect y="106" width="300" height="118" fill="url(#water)"/>',
-    '<path d="M0 212 Q90 198 152 178 Q224 156 300 170 V300 H0 Z" fill="url(#sand)"/>',
-    '<path d="M0 212 Q90 198 152 178 Q224 156 300 170" fill="none" stroke="#FAF6EB" stroke-width="5" opacity="0.8"/>',
-
-    // Лёгкие блики волн
-    '<g stroke="#B8E7F5" stroke-width="2.5" stroke-linecap="round" opacity="0.65">',
-      '<path d="M18 124 Q34 119 50 124 M76 136 Q96 131 116 136 M12 184 Q30 179 48 184"/>',
-      '<path d="M138 122 Q156 118 174 122 M176 140 Q194 136 212 140"/>',
+    // Небо, солнце, облака
+    '<rect width="300" height="124" fill="url(#ssky)"/>',
+    '<circle cx="42" cy="40" r="30" fill="#FFF2B2" opacity="0.5"/>',
+    '<circle cx="42" cy="40" r="18" fill="#FAD24B"/>',
+    '<g fill="#FFFDF6" opacity="0.9">',
+      '<circle cx="96" cy="30" r="10"/><circle cx="110" cy="26" r="13"/><circle cx="125" cy="30" r="9"/>',
+      '<rect x="94" y="30" width="33" height="9" rx="4.5"/>',
+      '<circle cx="182" cy="26" r="8"/><circle cx="194" cy="23" r="11"/><circle cx="206" cy="27" r="7"/>',
+      '<rect x="180" y="27" width="28" height="7" rx="3.5"/>',
     '</g>',
 
-    // Облака и мягкое солнце
-    '<circle cx="28" cy="28" r="24" fill="#FFF2B2" opacity="0.55"/>',
-    '<circle cx="28" cy="28" r="15" fill="#F8D254"/>',
-    '<g fill="#FFFDF6" opacity="0.88">',
-      '<circle cx="76" cy="28" r="9"/><circle cx="88" cy="25" r="12"/><circle cx="102" cy="29" r="8"/>',
-      '<rect x="74" y="29" width="30" height="8" rx="4"/>',
-      '<circle cx="176" cy="30" r="8"/><circle cx="188" cy="27" r="10"/><circle cx="199" cy="31" r="7"/>',
-      '<rect x="174" y="30" width="27" height="7" rx="3.5"/>',
+    // Чайки над морем
+    '<g fill="none" stroke="#FAF6EB" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">',
+      '<path d="M26 78 Q36 66 45 78 Q54 66 64 78"/>',
+      '<path d="M74 60 Q81 52 87 60 Q93 52 100 60" stroke-width="2.2"/>',
+      '<path d="M138 48 Q144 41 149 48 Q154 41 160 48" stroke-width="2"/>',
     '</g>',
 
-    // Сектор 1 (верх слева): Чайки
-    '<g fill="none" stroke="#FAF6EB" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">',
-      '<path d="M32 62 Q44 48 54 62 Q64 48 76 62"/>',
-      '<path d="M64 42 Q71 34 77 42 Q83 34 90 42" stroke-width="2.4"/>',
+    // Море и волны
+    '<rect y="114" width="300" height="140" fill="url(#water)"/>',
+    '<g stroke="#B8E7F5" stroke-width="2.5" stroke-linecap="round" opacity="0.6">',
+      '<path d="M14 134 Q32 129 50 134 M124 130 Q144 126 164 130 M18 164 Q38 159 58 164"/>',
+      '<path d="M90 156 Q110 152 130 156 M16 196 Q36 191 56 196"/>',
     '</g>',
 
-    // Сектор 2 (верх центр): Парусник на горизонте
-    '<g transform="translate(150,94)">',
-      '<line x1="0" y1="-50" x2="0" y2="2" stroke="#7C5035" stroke-width="3"/>',
-      '<polygon points="0,-48 14,-43 0,-38" fill="#D94E4E"/>',
-      '<polygon points="-2,-44 -28,-6 -2,-6" fill="#FAF6EB"/>',
-      '<polygon points="2,-36 22,-6 2,-6" fill="#F2E2C4"/>',
-      '<path d="M-28 0 H28 L20 12 H-20 Z" fill="#8B5A3C"/>',
-      '<rect x="-22" y="3" width="44" height="3" fill="#D94E4E"/>',
-    '</g>',
-
-    // Сектор 3 (верх справа): Маяк на скале
-    '<g transform="translate(256,82)">',
-      '<path d="M-38 26 Q-18 4 6 8 L44 26 Z" fill="#6F5B4B"/>',
-      '<polygon points="-14,-40 -52,-54 -52,-26" fill="#FFF0A8" opacity="0.45"/>',
-      '<polygon points="14,-40 44,-52 44,-28" fill="#FFF0A8" opacity="0.45"/>',
-      '<polygon points="-12,12 -8,-34 8,-34 12,12" fill="#FAF6EB"/>',
-      '<polygon points="-11,2 -10,-8 10,-8 11,2" fill="#D94E4E"/>',
-      '<polygon points="-9,-18 -8,-28 8,-28 9,-18" fill="#D94E4E"/>',
-      '<rect x="-7" y="-44" width="14" height="10" fill="#F5C542"/>',
-      '<polygon points="-10,-44 0,-56 10,-44" fill="#D94E4E"/>',
-      '<rect x="-2" y="-15" width="4" height="5" rx="2" fill="#3B4D59"/>',
-    '</g>',
-
-    // Сектор 4 (середина слева): Оранжевая рыбка в воде
-    '<g transform="translate(52,154)">',
-      '<polygon points="16,0 32,-12 32,12" fill="#E88B38"/>',
-      '<ellipse cx="0" cy="0" rx="22" ry="13" fill="#E88B38"/>',
-      '<path d="M-6 -12 Q-2 0 -6 12 M4 -11 Q8 0 4 11" fill="none" stroke="#F5C542" stroke-width="4"/>',
-      '<circle cx="-12" cy="-3" r="2.6" fill="#FAF6EB"/>',
-      '<circle cx="-13" cy="-3" r="1.3" fill="#3B4D59"/>',
-      '<circle cx="-28" cy="-10" r="2.5" fill="#FAF6EB" opacity="0.75"/>',
-      '<circle cx="-33" cy="-18" r="3.2" fill="#FAF6EB" opacity="0.6"/>',
-    '</g>',
-
-    // Сектор 5 (центр): Пляжный зонтик
-    '<g transform="translate(154,158)">',
-      '<line x1="0" y1="-18" x2="-4" y2="34" stroke="#8B5A3C" stroke-width="4" stroke-linecap="round"/>',
-      '<path d="M-34 0 C-32 -28 32 -28 34 0 Z" fill="#D94E4E"/>',
-      '<path d="M-16 0 C-14 -24 14 -24 16 0 Z" fill="#F5C542"/>',
-      '<path d="M-4 0 C-3 -22 3 -22 4 0 Z" fill="#FAF6EB"/>',
-      '<circle cx="0" cy="-22" r="3" fill="#8B5A3C"/>',
-    '</g>',
-
-    // Сектор 6 (середина справа): Пальма на берегу
-    '<g transform="translate(250,186)">',
-      '<path d="M6 12 Q-6 -22 4 -56" fill="none" stroke="#8B5A3C" stroke-width="10" stroke-linecap="round"/>',
-      '<path d="M2 -6 L8 -8 M0 -20 L6 -22 M0 -34 L6 -36" stroke="#6E442B" stroke-width="2"/>',
-      '<g fill="#4E8C57">',
-        '<path d="M4 -56 Q-18 -68 -32 -48 Q-12 -52 4 -56 Z"/>',
-        '<path d="M4 -56 Q-22 -52 -28 -30 Q-10 -42 4 -56 Z"/>',
-        '<path d="M4 -56 Q24 -70 38 -50 Q18 -54 4 -56 Z"/>',
-        '<path d="M4 -56 Q28 -52 34 -28 Q16 -42 4 -56 Z"/>',
-        '<path d="M4 -56 Q6 -78 -8 -80 Q-4 -66 4 -56 Z"/>',
-      '</g>',
-      '<circle cx="0" cy="-50" r="4" fill="#6E442B"/><circle cx="8" cy="-50" r="4" fill="#6E442B"/>',
-    '</g>',
-
-    // Сектор 7 (низ слева): Морская звезда на песке
-    '<g transform="translate(52,254)">',
-      '<polygon points="0,-24 7,-8 24,-6 11,5 15,22 0,13 -15,22 -11,5 -24,-6 -7,-8" fill="#E88B38" stroke="#C96D24" stroke-width="2" stroke-linejoin="round"/>',
-      '<circle cx="0" cy="0" r="5" fill="#F5C542"/>',
-      '<circle cx="0" cy="-12" r="2" fill="#FFF0A8"/><circle cx="11" cy="-3" r="2" fill="#FFF0A8"/>',
-      '<circle cx="-11" cy="-3" r="2" fill="#FFF0A8"/><circle cx="7" cy="11" r="2" fill="#FFF0A8"/><circle cx="-7" cy="11" r="2" fill="#FFF0A8"/>',
-    '</g>',
-
-    // Сектор 8 (низ центр): Розовая ракушка
-    '<g transform="translate(150,254)">',
-      '<path d="M-24 6 C-26 -16 -12 -24 0 -24 C12 -24 26 -16 24 6 L10 18 H-10 Z" fill="#E87A90"/>',
-      '<path d="M-12 18 H12 L15 24 H-15 Z" fill="#D4627A"/>',
-      '<g stroke="#FAF6EB" stroke-width="2.2" stroke-linecap="round" opacity="0.8">',
-        '<line x1="0" y1="14" x2="0" y2="-20"/>',
-        '<line x1="-4" y1="14" x2="-12" y2="-16"/>',
-        '<line x1="4" y1="14" x2="12" y2="-16"/>',
-        '<line x1="-8" y1="14" x2="-20" y2="-6"/>',
-        '<line x1="8" y1="14" x2="20" y2="-6"/>',
+    // Скалистый мыс справа с высоким маяком (пересекает сектора 3 и 6)
+    '<g>',
+      '<path d="M196 126 Q226 102 268 104 L300 112 V154 H186 Z" fill="#6F5B4B"/>',
+      '<path d="M210 124 Q240 108 286 112 L300 118 V142 H200 Z" fill="#8A725E"/>',
+      '<g transform="translate(244,96)">',
+        '<polygon points="-10,-48 -64,-68 -64,-30" fill="#FFF0A8" opacity="0.38"/>',
+        '<polygon points="10,-48 56,-64 56,-34" fill="#FFF0A8" opacity="0.38"/>',
+        '<polygon points="-14,16 -9,-40 9,-40 14,16" fill="#FAF6EB"/>',
+        '<polygon points="-12,4 -11,-8 11,-8 12,4" fill="#D94E4E"/>',
+        '<polygon points="-10,-20 -9,-32 9,-32 10,-20" fill="#D94E4E"/>',
+        '<rect x="-8" y="-52" width="16" height="12" fill="#F5C542"/>',
+        '<polygon points="-11,-52 0,-66 11,-52" fill="#D94E4E"/>',
+        '<rect x="-2.5" y="-16" width="5" height="6" rx="2.5" fill="#3B4D59"/>',
       '</g>',
     '</g>',
 
-    // Сектор 9 (низ справа): Весёлый краб
-    '<g transform="translate(248,256)">',
-      '<g stroke="#C43B3B" stroke-width="3.5" stroke-linecap="round" fill="none">',
-        '<path d="M-16 6 L-28 14 M-14 10 L-24 20 M16 6 L28 14 M14 10 L24 20"/>',
-        '<path d="M-16 -4 Q-26 -12 -24 -22 M16 -4 Q26 -12 24 -22"/>',
-      '</g>',
-      '<circle cx="-24" cy="-24" r="6" fill="#D94E4E"/><circle cx="24" cy="-24" r="6" fill="#D94E4E"/>',
-      '<polygon points="-24,-24 -27,-31 -21,-31" fill="#F2D8A2"/><polygon points="24,-24 27,-31 21,-31" fill="#F2D8A2"/>',
-      '<ellipse cx="0" cy="2" rx="20" ry="13" fill="#D94E4E"/>',
-      '<line x1="-7" y1="-8" x2="-8" y2="-16" stroke="#C43B3B" stroke-width="2.5"/>',
-      '<line x1="7" y1="-8" x2="8" y2="-16" stroke="#C43B3B" stroke-width="2.5"/>',
-      '<circle cx="-8" cy="-17" r="3.5" fill="#FAF6EB"/><circle cx="8" cy="-17" r="3.5" fill="#FAF6EB"/>',
-      '<circle cx="-8" cy="-17" r="1.6" fill="#3B4D59"/><circle cx="8" cy="-17" r="1.6" fill="#3B4D59"/>',
+    // Парусник на море (пересекает сектора 2 и 5)
+    '<g transform="translate(122,126)">',
+      '<ellipse cx="0" cy="14" rx="34" ry="5" fill="#23658C" opacity="0.35"/>',
+      '<line x1="0" y1="-58" x2="0" y2="2" stroke="#7C5035" stroke-width="3"/>',
+      '<polygon points="0,-56 16,-50 0,-44" fill="#D94E4E"/>',
+      '<polygon points="-2,-52 -34,-6 -2,-6" fill="#FAF6EB"/>',
+      '<polygon points="2,-42 26,-6 2,-6" fill="#F2E2C4"/>',
+      '<path d="M-32 0 H32 L22 14 H-22 Z" fill="#8B5A3C"/>',
+      '<rect x="-26" y="4" width="52" height="3.5" fill="#D94E4E"/>',
     '</g>',
 
-    '<rect width="300" height="300" fill="url(#mosaic)"/>',
-    '</svg>'
-  ].join("");
+    // Рыбка в прозрачной воде слева
+    '<g transform="translate(46,184)">',
+      '<polygon points="12,0 24,-9 24,9" fill="#E88B38"/>',
+      '<ellipse cx="0" cy="0" rx="17" ry="10" fill="#E88B38"/>',
+      '<path d="M-5 -9 Q-2 0 -5 9 M3 -8 Q6 0 3 8" fill="none" stroke="#F5C542" stroke-width="3"/>',
+      '<circle cx="-9" cy="-2" r="2.2" fill="#FAF6EB"/><circle cx="-10" cy="-2" r="1.1" fill="#3B4D59"/>',
+      '<circle cx="-22" cy="-9" r="2" fill="#FAF6EB" opacity="0.75"/>',
+      '<circle cx="-26" cy="-16" r="2.6" fill="#FAF6EB" opacity="0.6"/>',
+    '</g>',
 
-  var PANELS_PUZZLES = {
-    "garden": [
-      {
-        "id": "garden-v1-1",
-        "size": "5×5",
-        "name": "Солнышко",
-        "bg": "#D9EFF8",
-        "rows": [
-          "o.o.o",
-          ".yyy.",
-          "oyyyo",
-          ".yyy.",
-          "o.o.o"
-        ],
-        "d": 0
-      },
-      {
-        "id": "garden-v1-2",
-        "size": "8×8",
-        "name": "Бабочка",
-        "bg": "#D9EFF8",
-        "rows": [
-          "..d..d..",
-          "oo.dd.oo",
-          "oyoddoyo",
-          ".ooddoo.",
-          "..oddo..",
-          ".ppddpp.",
-          ".p.dd.p.",
-          "..p..p.."
-        ],
-        "d": 0
-      },
-      {
-        "id": "garden-v1-3",
-        "size": "8×8",
-        "name": "Яблоко",
-        "bg": "#D9EFF8",
-        "rows": [
-          "....b.gg",
-          "...b.ggg",
-          ".rr.rr..",
-          "rrwrrrr.",
-          "rrrrrrr.",
-          "rrrrrrr.",
-          ".rrrrr..",
-          "..rrr..."
-        ],
-        "d": 0
-      },
-      {
-        "id": "garden-v1-4",
-        "size": "10×10",
-        "name": "Домик",
-        "bg": "#EBF3F7",
-        "rows": [
-          "....rr.b..",
-          "...rrrrb..",
-          "..rrrrrr..",
-          ".rrrrrrrr.",
-          "rrrrrrrrrr",
-          ".tttttttt.",
-          ".t..tt..t.",
-          ".t..tt..t.",
-          ".ttttt..t.",
-          "gttttt..tg"
-        ],
-        "d": 1
-      },
-      {
-        "id": "garden-v1-5",
-        "size": "10×10",
-        "name": "Лейка",
-        "bg": "#EBF4FA",
-        "rows": [
-          ".....ccc..",
-          "....c...c.",
-          "sc..cccc..",
-          "ccc.csccc.",
-          "..c.cscc.c",
-          "..cccccc.c",
-          "s..ccccc.c",
-          "s..ccccccc",
-          "....cccc..",
-          ".s..cccc.."
-        ],
-        "d": 1
-      },
-      {
-        "id": "garden-v1-6",
-        "size": "10×10",
-        "name": "Скворечник",
-        "bg": "#E8F3E8",
-        "rows": [
-          "....rr....",
-          "...rrrr...",
-          "..rrrrrr..",
-          ".rrrrrrrr.",
-          "rrttttttrr",
-          "..tt..tt..",
-          "..tt..tt..",
-          "..tttttt..",
-          ".bbttttbb.",
-          "....bb...."
-        ],
-        "d": 1
-      },
-      {
-        "id": "garden-v1-7",
-        "size": "10×10",
-        "name": "Ромашка",
-        "bg": "#CBE4EE",
-        "rows": [
-          "....ww....",
-          ".ww.ww.ww.",
-          ".wwwyywww.",
-          "ww.wyyw.ww",
-          ".wwwyywww.",
-          ".ww.ww.ww.",
-          "....gg....",
-          ".gg.gg.gg.",
-          "..gggggg..",
-          "....gg...."
-        ],
-        "d": 1
-      },
-      {
-        "id": "garden-v1-8",
-        "size": "10×10",
-        "name": "Клубника",
-        "bg": "#FAF2E1",
-        "rows": [
-          "....gg....",
-          "..gggggg..",
-          ".g.rggr.g.",
-          "rrrrrrrrrr",
-          "rr.rrrr.rr",
-          "rrrrrrrrrr",
-          ".rrr..rrr.",
-          "..rrrrrr..",
-          "...rrrr...",
-          "....rr...."
-        ],
-        "d": 2
-      },
-      {
-        "id": "garden-v1-9",
-        "size": "10×10",
-        "name": "Грибок",
-        "bg": "#EBF3E6",
-        "rows": [
-          "...rrrr...",
-          "..rrrrrr..",
-          ".rr.rr.rr.",
-          "rrrrrrrrrr",
-          "r.rrrrrr.r",
-          "rrrrrrrrrr",
-          "....tt....",
-          "...tttt...",
-          ".g.tttt.g.",
-          ".ggttttgg."
-        ],
-        "d": 2
-      }
-    ],
-    "kitchen": [
-      {
-        "id": "kitchen-v1-1",
-        "size": "5×5",
-        "name": "Чашка",
-        "bg": "#F7EFE2",
-        "rows": [
-          ".w.w.",
-          "rrrr.",
-          "rrrrr",
-          "rrrr.",
-          ".rrr."
-        ],
-        "d": 0
-      },
-      {
-        "id": "kitchen-v1-2",
-        "size": "8×8",
-        "name": "Кекс",
-        "bg": "#F7EFE2",
-        "rows": [
-          "...rr...",
-          "..pppp..",
-          ".pppppp.",
-          "pppppppp",
-          ".tttttt.",
-          ".t.tt.t.",
-          "..tttt..",
-          "..tttt.."
-        ],
-        "d": 0
-      },
-      {
-        "id": "kitchen-v1-3",
-        "size": "8×8",
-        "name": "Чайник",
-        "bg": "#F7EFE2",
-        "rows": [
-          "...cc...",
-          "..cccc..",
-          "c.cccccc",
-          "cccccc.c",
-          ".ccccc.c",
-          ".ccccccc",
-          "..cccc..",
-          "..cccc.."
-        ],
-        "d": 0
-      },
-      {
-        "id": "kitchen-v1-4",
-        "size": "10×10",
-        "name": "Самовар",
-        "bg": "#F5ECE0",
-        "rows": [
-          "...yyyy...",
-          "....oo....",
-          "..yyyyyy..",
-          "b.yoyyoy.b",
-          "b.yoyyoy.b",
-          "bbyyyyyybb",
-          "..yoooyy..",
-          "...yyyy...",
-          "....oo....",
-          "..oooooo.."
-        ],
-        "d": 1
-      },
-      {
-        "id": "kitchen-v1-5",
-        "size": "10×10",
-        "name": "Кастрюля",
-        "bg": "#F3EBE0",
-        "rows": [
-          "...w..w...",
-          "...w.ww...",
-          "....rr....",
-          "..rrrrrr..",
-          "rrrrrrrrrr",
-          "r.rrrrrr.r",
-          ".rrrrrrrr.",
-          ".rrrrrrrr.",
-          ".rrrrrrrr.",
-          "..rrrrrr.."
-        ],
-        "d": 1
-      },
-      {
-        "id": "kitchen-v1-6",
-        "size": "10×10",
-        "name": "Банка мёда",
-        "bg": "#F8F0DF",
-        "rows": [
-          "....bb....",
-          "..bbbbbb..",
-          "...rrrr...",
-          "..yyyyyy..",
-          "yyyyyyyyyy",
-          "yy..oo..yy",
-          "yy..oo..yy",
-          "yyyyyyyyyy",
-          ".yyyyyyyy.",
-          "..yyyyyy.."
-        ],
-        "d": 1
-      },
-      {
-        "id": "kitchen-v1-7",
-        "size": "10×10",
-        "name": "Кувшин",
-        "bg": "#EFE9DF",
-        "rows": [
-          "..ccccc...",
-          "...cccc...",
-          "...cccc...",
-          "..ccccccc.",
-          ".cccccc..c",
-          "ccccccc..c",
-          "ccccccc..c",
-          "ccccccccc.",
-          ".cccccc...",
-          "..ccccc..."
-        ],
-        "d": 1
-      },
-      {
-        "id": "kitchen-v1-8",
-        "size": "10×10",
-        "name": "Торт",
-        "bg": "#F8ECE6",
-        "rows": [
-          "....oo....",
-          "....ww....",
-          "..pppppp..",
-          "..p.pp.p..",
-          "..pppppp..",
-          ".tttttttt.",
-          "tttttttttt",
-          "tt.rrrr.tt",
-          "tttttttttt",
-          ".bbbbbbbb."
-        ],
-        "d": 2
-      },
-      {
-        "id": "kitchen-v1-9",
-        "size": "10×10",
-        "name": "Груша",
-        "bg": "#F3F2E2",
-        "rows": [
-          "....b.gg..",
-          "....bggg..",
-          "...yyyy...",
-          "...yyyy...",
-          "..yyyyyy..",
-          ".yywyyyyy.",
-          "yyyyyyyyyy",
-          "yyyyyyyyyy",
-          ".yyyyyyyy.",
-          "..yyyyyy.."
-        ],
-        "d": 2
-      }
-    ],
-    "sea": [
-      {
-        "id": "sea-v1-1",
-        "size": "5×5",
-        "name": "Чайка",
-        "bg": "#CFEAF7",
-        "rows": [
-          ".w.w.",
-          "w.w.w",
-          "..w..",
-          ".sss.",
-          "sssss"
-        ],
-        "d": 0
-      },
-      {
-        "id": "sea-v1-2",
-        "size": "8×8",
-        "name": "Парусник",
-        "bg": "#CBE8F6",
-        "rows": [
-          "....r...",
-          "...ww...",
-          "..www...",
-          ".wwww.r.",
-          ".wwwwrr.",
-          "....b...",
-          "bbbbbbbb",
-          ".bbbbbb."
-        ],
-        "d": 0
-      },
-      {
-        "id": "sea-v1-3",
-        "size": "8×8",
-        "name": "Маяк",
-        "bg": "#CFE8F5",
-        "rows": [
-          "...rr...",
-          "y.yyyy.y",
-          "..rrrr..",
-          "..w..w..",
-          "..rrrr..",
-          ".wwwwww.",
-          ".rrrrrr.",
-          "bbbbbbbb"
-        ],
-        "d": 0
-      },
-      {
-        "id": "sea-v1-4",
-        "size": "10×10",
-        "name": "Рыбка",
-        "bg": "#CBE9F4",
-        "rows": [
-          "....oo....",
-          "...oyyo...",
-          "..ooyyoo.o",
-          ".oo.yyoooo",
-          "oooyyooooy",
-          "oooyyooooy",
-          ".ooyyooooy",
-          "..ooyyoo.o",
-          "...oyyo...",
-          "....oo...."
-        ],
-        "d": 1
-      },
-      {
-        "id": "sea-v1-5",
-        "size": "10×10",
-        "name": "Зонтик",
-        "bg": "#D9F0FA",
-        "rows": [
-          "....rr....",
-          "..rrrrrr..",
-          ".rryyyyrr.",
-          "rryyyyyyrr",
-          "rryy..yyrr",
-          "....bb....",
-          "....bb....",
-          "....bb....",
-          "..ttbbtt..",
-          "tttttttttt"
-        ],
-        "d": 1
-      },
-      {
-        "id": "sea-v1-6",
-        "size": "10×10",
-        "name": "Пальма",
-        "bg": "#D8EFF9",
-        "rows": [
-          "..gg..gg..",
-          "gggggggggg",
-          "gg.gggg.gg",
-          "g...bb...g",
-          "....bb....",
-          "....bb....",
-          "...bb.....",
-          "...bb.....",
-          "..bbbbbb..",
-          "tttttttttt"
-        ],
-        "d": 1
-      },
-      {
-        "id": "sea-v1-7",
-        "size": "10×10",
-        "name": "Звезда",
-        "bg": "#F7EBD2",
-        "rows": [
-          "....oo....",
-          "...oooo...",
-          "...oooo...",
-          "oooooooooo",
-          ".oooyyooo.",
-          "..ooyyoo..",
-          "..oooooo..",
-          ".ooo..ooo.",
-          "oo......oo",
-          "tttttttttt"
-        ],
-        "d": 1
-      },
-      {
-        "id": "sea-v1-8",
-        "size": "10×10",
-        "name": "Ракушка",
-        "bg": "#F7EBD2",
-        "rows": [
-          "...pppp...",
-          ".pppppppp.",
-          "pp.pwwp.pp",
-          "p..p..p..p",
-          "pp.p..p.pp",
-          ".ppwwwwpp.",
-          ".pp.pp.pp.",
-          "..pppppp..",
-          "...pppp...",
-          "..pppppp.."
-        ],
-        "d": 2
-      },
-      {
-        "id": "sea-v1-9",
-        "size": "10×10",
-        "name": "Краб",
-        "bg": "#F6E9CE",
-        "rows": [
-          "rr......rr",
-          "r.r....r.r",
-          "rrr.dd.rrr",
-          ".rrrrrrrr.",
-          "..rrrrrr..",
-          "rrrrrrrrrr",
-          "r.rrrrrr.r",
-          "r..rrrr..r",
-          ".r.r..r.r.",
-          ".r.r..r.r."
-        ],
-        "d": 2
-      }
-    ]
-  };
+    // Песчаный берег, уходящий по диагонали вверх-вправо (единая береговая линия)
+    '<path d="M0 236 Q78 224 148 192 Q216 160 300 166 V300 H0 Z" fill="url(#sand)"/>',
+    '<path d="M0 236 Q78 224 148 192 Q216 160 300 166" fill="none" stroke="#FAF6EB" stroke-width="6" opacity="0.85"/>',
 
-  var PANELS = [
-    {
-      id: "garden",
-      title: "Уютный сад",
-      art: "data:image/svg+xml," + encodeURIComponent(GARDEN_SVG),
-      puzzles: PANELS_PUZZLES.garden
-    },
-    {
-      id: "kitchen",
-      title: "Уютная кухня",
-      art: "data:image/svg+xml," + encodeURIComponent(KITCHEN_SVG),
-      puzzles: PANELS_PUZZLES.kitchen
-    },
-    {
-      id: "sea",
-      title: "Морской берег",
-      art: "data:image/svg+xml," + encodeURIComponent(SEA_SVG),
-      puzzles: PANELS_PUZZLES.sea
-    }
-  ];
-
-  global.MOZAIKA_DATA = {
-    COLORS: COLORS,
-    PANELS: PANELS,
-    PANEL_TITLE: PANELS[0].title,
-    PANEL_ART: PANELS[0].art,
-    PUZZLES: PANELS[0].puzzles
-  };
-})(window);
+    // Пляжный зонтик и полотенце на берегу (сектора 5 и 8)
+    '<g>',
+      '<polygon points="104,226 164,216 184,238 122,248" fill="#4E8BB8"/>',
+      '<polygon points="116,224 152,218 172,240 134,246" fill="#FAF6EB"/>',
+      '<polygon points="128,222 142,220 160,242 146,244" fill="#E87A90"/>',
+      '<g transform="translate(152,188)">',
+        '<line x1="0" y1="-22" x2="-6" y2="40" stroke="#8B5A3C" stroke-width="4" stroke-linecap="round"/>',
+        '<path d="M-40 -2 C-38 -34 38 -34 40 -2 Z" fill="#D94E
