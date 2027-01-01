@@ -403,4 +403,575 @@
       '<polygon points="128,222 142,220 160,242 146,244" fill="#E87A90"/>',
       '<g transform="translate(152,188)">',
         '<line x1="0" y1="-22" x2="-6" y2="40" stroke="#8B5A3C" stroke-width="4" stroke-linecap="round"/>',
-        '<path d="M-40 -2 C-38 -34 38 -34 40 -2 Z" fill="#D94E
+        '<path d="M-40 -2 C-38 -34 38 -34 40 -2 Z" fill="#D94E4E"/>',
+        '<path d="M-18 -2 C-16 -30 16 -30 18 -2 Z" fill="#F5C542"/>',
+        '<path d="M-5 -2 C-4 -28 4 -28 5 -2 Z" fill="#FAF6EB"/>',
+        '<circle cx="0" cy="-27" r="3.5" fill="#8B5A3C"/>',
+      '</g>',
+    '</g>',
+
+    // Высокая пальма справа (пересекает сектора 3, 6, 9 — как яблоня в саду)
+    '<g>',
+      '<path d="M266 244 Q244 190 258 134" fill="none" stroke="#8B5A3C" stroke-width="12" stroke-linecap="round"/>',
+      '<path d="M254 220 L264 218 M250 198 L260 196 M248 176 L258 174 M250 154 L260 152" stroke="#6E442B" stroke-width="2.2"/>',
+      '<g fill="#4E8C57">',
+        '<path d="M258 134 Q226 116 206 140 Q232 136 258 134 Z"/>',
+        '<path d="M258 134 Q222 140 212 168 Q236 150 258 134 Z"/>',
+        '<path d="M258 134 Q282 114 300 138 Q276 136 258 134 Z"/>',
+        '<path d="M258 134 Q286 142 296 170 Q274 150 258 134 Z"/>',
+        '<path d="M258 134 Q264 104 242 100 Q248 120 258 134 Z"/>',
+      '</g>',
+      '<circle cx="252" cy="140" r="4.5" fill="#6E442B"/><circle cx="262" cy="141" r="4.5" fill="#6E442B"/>',
+    '</g>',
+
+    // Передний план на песке: морская звезда, розовая ракушка и краб
+    '<g transform="translate(52,266)">',
+      '<polygon points="0,-20 6,-7 20,-5 9,4 12,18 0,11 -12,18 -9,4 -20,-5 -6,-7" fill="#E88B38" stroke="#C96D24" stroke-width="1.8" stroke-linejoin="round"/>',
+      '<circle cx="0" cy="0" r="4" fill="#F5C542"/>',
+    '</g>',
+    '<g transform="translate(132,272)">',
+      '<path d="M-18 4 C-20 -12 -9 -18 0 -18 C9 -18 20 -12 18 4 L8 14 H-8 Z" fill="#E87A90"/>',
+      '<path d="M-9 14 H9 L11 19 H-11 Z" fill="#D4627A"/>',
+      '<g stroke="#FAF6EB" stroke-width="1.8" stroke-linecap="round" opacity="0.8">',
+        '<line x1="0" y1="11" x2="0" y2="-15"/><line x1="-4" y1="11" x2="-10" y2="-12"/><line x1="4" y1="11" x2="10" y2="-12"/>',
+      '</g>',
+    '</g>',
+    '<g transform="translate(232,270)">',
+      '<g stroke="#C43B3B" stroke-width="3" stroke-linecap="round" fill="none">',
+        '<path d="M-14 5 L-24 12 M-12 9 L-20 17 M14 5 L24 12 M12 9 L20 17"/>',
+        '<path d="M-14 -3 Q-22 -10 -20 -18 M14 -3 Q22 -10 20 -18"/>',
+      '</g>',
+      '<circle cx="-20" cy="-20" r="5" fill="#D94E4E"/><circle cx="20" cy="-20" r="5" fill="#D94E4E"/>',
+      '<ellipse cx="0" cy="2" rx="17" ry="11" fill="#D94E4E"/>',
+      '<circle cx="-6" cy="-12" r="3" fill="#FAF6EB"/><circle cx="6" cy="-12" r="3" fill="#FAF6EB"/>',
+      '<circle cx="-6" cy="-12" r="1.4" fill="#3B4D59"/><circle cx="6" cy="-12" r="1.4" fill="#3B4D59"/>',
+    '</g>',
+
+    '<rect width="300" height="300" fill="url(#mosaic)"/>',
+    '</svg>'
+  ].join("");
+
+  var PANELS_PUZZLES = {
+    "garden": [
+      {
+        "id": "garden-v1-1",
+        "size": "5×5",
+        "name": "Солнышко",
+        "bg": "#D9EFF8",
+        "rows": [
+          "o.o.o",
+          ".yyy.",
+          "oyyyo",
+          ".yyy.",
+          "o.o.o"
+        ],
+        "d": 0
+      },
+      {
+        "id": "garden-v1-2",
+        "size": "8×8",
+        "name": "Бабочка",
+        "bg": "#D9EFF8",
+        "rows": [
+          "..d..d..",
+          "oo.dd.oo",
+          "oyoddoyo",
+          ".ooddoo.",
+          "..oddo..",
+          ".ppddpp.",
+          ".p.dd.p.",
+          "..p..p.."
+        ],
+        "d": 0
+      },
+      {
+        "id": "garden-v1-3",
+        "size": "8×8",
+        "name": "Яблоко",
+        "bg": "#D9EFF8",
+        "rows": [
+          "....b.gg",
+          "...b.ggg",
+          ".rr.rr..",
+          "rrwrrrr.",
+          "rrrrrrr.",
+          "rrrrrrr.",
+          ".rrrrr..",
+          "..rrr..."
+        ],
+        "d": 0
+      },
+      {
+        "id": "garden-v1-4",
+        "size": "10×10",
+        "name": "Домик",
+        "bg": "#EBF3F7",
+        "rows": [
+          "....rr.b..",
+          "...rrrrb..",
+          "..rrrrrr..",
+          ".rrrrrrrr.",
+          "rrrrrrrrrr",
+          ".tttttttt.",
+          ".t..tt..t.",
+          ".t..tt..t.",
+          ".ttttt..t.",
+          "gttttt..tg"
+        ],
+        "d": 1
+      },
+      {
+        "id": "garden-v1-5",
+        "size": "10×10",
+        "name": "Лейка",
+        "bg": "#EBF4FA",
+        "rows": [
+          ".....ccc..",
+          "....c...c.",
+          "sc..cccc..",
+          "ccc.csccc.",
+          "..c.cscc.c",
+          "..cccccc.c",
+          "s..ccccc.c",
+          "s..ccccccc",
+          "....cccc..",
+          ".s..cccc.."
+        ],
+        "d": 1
+      },
+      {
+        "id": "garden-v1-6",
+        "size": "10×10",
+        "name": "Скворечник",
+        "bg": "#E8F3E8",
+        "rows": [
+          "....rr....",
+          "...rrrr...",
+          "..rrrrrr..",
+          ".rrrrrrrr.",
+          "rrttttttrr",
+          "..tt..tt..",
+          "..tt..tt..",
+          "..tttttt..",
+          ".bbttttbb.",
+          "....bb...."
+        ],
+        "d": 1
+      },
+      {
+        "id": "garden-v1-7",
+        "size": "10×10",
+        "name": "Ромашка",
+        "bg": "#CBE4EE",
+        "rows": [
+          "....ww....",
+          ".ww.ww.ww.",
+          ".wwwyywww.",
+          "ww.wyyw.ww",
+          ".wwwyywww.",
+          ".ww.ww.ww.",
+          "....gg....",
+          ".gg.gg.gg.",
+          "..gggggg..",
+          "....gg...."
+        ],
+        "d": 1
+      },
+      {
+        "id": "garden-v1-8",
+        "size": "10×10",
+        "name": "Клубника",
+        "bg": "#FAF2E1",
+        "rows": [
+          "....gg....",
+          "..gggggg..",
+          ".g.rggr.g.",
+          "rrrrrrrrrr",
+          "rr.rrrr.rr",
+          "rrrrrrrrrr",
+          ".rrr..rrr.",
+          "..rrrrrr..",
+          "...rrrr...",
+          "....rr...."
+        ],
+        "d": 2
+      },
+      {
+        "id": "garden-v1-9",
+        "size": "10×10",
+        "name": "Грибок",
+        "bg": "#EBF3E6",
+        "rows": [
+          "...rrrr...",
+          "..rrrrrr..",
+          ".rr.rr.rr.",
+          "rrrrrrrrrr",
+          "r.rrrrrr.r",
+          "rrrrrrrrrr",
+          "....tt....",
+          "...tttt...",
+          ".g.tttt.g.",
+          ".ggttttgg."
+        ],
+        "d": 2
+      }
+    ],
+    "kitchen": [
+      {
+        "id": "kitchen-v1-1",
+        "size": "5×5",
+        "name": "Чашка",
+        "bg": "#F7EFE2",
+        "rows": [
+          ".w.w.",
+          "rrrr.",
+          "rrrrr",
+          "rrrr.",
+          ".rrr."
+        ],
+        "d": 0
+      },
+      {
+        "id": "kitchen-v1-2",
+        "size": "8×8",
+        "name": "Кекс",
+        "bg": "#F7EFE2",
+        "rows": [
+          "...rr...",
+          "..pppp..",
+          ".pppppp.",
+          "pppppppp",
+          ".tttttt.",
+          ".t.tt.t.",
+          "..tttt..",
+          "..tttt.."
+        ],
+        "d": 0
+      },
+      {
+        "id": "kitchen-v1-3",
+        "size": "8×8",
+        "name": "Чайник",
+        "bg": "#F7EFE2",
+        "rows": [
+          "...cc...",
+          "..cccc..",
+          "c.cccccc",
+          "cccccc.c",
+          ".ccccc.c",
+          ".ccccccc",
+          "..cccc..",
+          "..cccc.."
+        ],
+        "d": 0
+      },
+      {
+        "id": "kitchen-v1-4",
+        "size": "10×10",
+        "name": "Самовар",
+        "bg": "#F5ECE0",
+        "rows": [
+          "...yyyy...",
+          "....oo....",
+          "..yyyyyy..",
+          "b.yoyyoy.b",
+          "b.yoyyoy.b",
+          "bbyyyyyybb",
+          "..yoooyy..",
+          "...yyyy...",
+          "....oo....",
+          "..oooooo.."
+        ],
+        "d": 1
+      },
+      {
+        "id": "kitchen-v1-5",
+        "size": "10×10",
+        "name": "Кастрюля",
+        "bg": "#F3EBE0",
+        "rows": [
+          "...w..w...",
+          "...w.ww...",
+          "....rr....",
+          "..rrrrrr..",
+          "rrrrrrrrrr",
+          "r.rrrrrr.r",
+          ".rrrrrrrr.",
+          ".rrrrrrrr.",
+          ".rrrrrrrr.",
+          "..rrrrrr.."
+        ],
+        "d": 1
+      },
+      {
+        "id": "kitchen-v1-6",
+        "size": "10×10",
+        "name": "Банка мёда",
+        "bg": "#F8F0DF",
+        "rows": [
+          "....bb....",
+          "..bbbbbb..",
+          "...rrrr...",
+          "..yyyyyy..",
+          "yyyyyyyyyy",
+          "yy..oo..yy",
+          "yy..oo..yy",
+          "yyyyyyyyyy",
+          ".yyyyyyyy.",
+          "..yyyyyy.."
+        ],
+        "d": 1
+      },
+      {
+        "id": "kitchen-v1-7",
+        "size": "10×10",
+        "name": "Кувшин",
+        "bg": "#EFE9DF",
+        "rows": [
+          "..ccccc...",
+          "...cccc...",
+          "...cccc...",
+          "..ccccccc.",
+          ".cccccc..c",
+          "ccccccc..c",
+          "ccccccc..c",
+          "ccccccccc.",
+          ".cccccc...",
+          "..ccccc..."
+        ],
+        "d": 1
+      },
+      {
+        "id": "kitchen-v1-8",
+        "size": "10×10",
+        "name": "Торт",
+        "bg": "#F8ECE6",
+        "rows": [
+          "....oo....",
+          "....ww....",
+          "..pppppp..",
+          "..p.pp.p..",
+          "..pppppp..",
+          ".tttttttt.",
+          "tttttttttt",
+          "tt.rrrr.tt",
+          "tttttttttt",
+          ".bbbbbbbb."
+        ],
+        "d": 2
+      },
+      {
+        "id": "kitchen-v1-9",
+        "size": "10×10",
+        "name": "Груша",
+        "bg": "#F3F2E2",
+        "rows": [
+          "....b.gg..",
+          "....bggg..",
+          "...yyyy...",
+          "...yyyy...",
+          "..yyyyyy..",
+          ".yywyyyyy.",
+          "yyyyyyyyyy",
+          "yyyyyyyyyy",
+          ".yyyyyyyy.",
+          "..yyyyyy.."
+        ],
+        "d": 2
+      }
+    ],
+    "sea": [
+      {
+        "id": "sea-v1-1",
+        "size": "5×5",
+        "name": "Чайка",
+        "bg": "#CFEAF7",
+        "rows": [
+          ".w.w.",
+          "w.w.w",
+          "..w..",
+          ".sss.",
+          "sssss"
+        ],
+        "d": 0
+      },
+      {
+        "id": "sea-v1-2",
+        "size": "8×8",
+        "name": "Парусник",
+        "bg": "#CBE8F6",
+        "rows": [
+          "....r...",
+          "...ww...",
+          "..www...",
+          ".wwww.r.",
+          ".wwwwrr.",
+          "....b...",
+          "bbbbbbbb",
+          ".bbbbbb."
+        ],
+        "d": 0
+      },
+      {
+        "id": "sea-v1-3",
+        "size": "8×8",
+        "name": "Маяк",
+        "bg": "#CFE8F5",
+        "rows": [
+          "...rr...",
+          "y.yyyy.y",
+          "..rrrr..",
+          "..w..w..",
+          "..rrrr..",
+          ".wwwwww.",
+          ".rrrrrr.",
+          "bbbbbbbb"
+        ],
+        "d": 0
+      },
+      {
+        "id": "sea-v1-4",
+        "size": "10×10",
+        "name": "Рыбка",
+        "bg": "#CBE9F4",
+        "rows": [
+          "....oo....",
+          "...oyyo...",
+          "..ooyyoo.o",
+          ".oo.yyoooo",
+          "oooyyooooy",
+          "oooyyooooy",
+          ".ooyyooooy",
+          "..ooyyoo.o",
+          "...oyyo...",
+          "....oo...."
+        ],
+        "d": 1
+      },
+      {
+        "id": "sea-v1-5",
+        "size": "10×10",
+        "name": "Зонтик",
+        "bg": "#D9F0FA",
+        "rows": [
+          "....rr....",
+          "..rrrrrr..",
+          ".rryyyyrr.",
+          "rryyyyyyrr",
+          "rryy..yyrr",
+          "....bb....",
+          "....bb....",
+          "....bb....",
+          "..ttbbtt..",
+          "tttttttttt"
+        ],
+        "d": 1
+      },
+      {
+        "id": "sea-v1-6",
+        "size": "10×10",
+        "name": "Пальма",
+        "bg": "#D8EFF9",
+        "rows": [
+          "..gg..gg..",
+          "gggggggggg",
+          "gg.gggg.gg",
+          "g...bb...g",
+          "....bb....",
+          "....bb....",
+          "...bb.....",
+          "...bb.....",
+          "..bbbbbb..",
+          "tttttttttt"
+        ],
+        "d": 1
+      },
+      {
+        "id": "sea-v1-7",
+        "size": "10×10",
+        "name": "Звезда",
+        "bg": "#F7EBD2",
+        "rows": [
+          "....oo....",
+          "...oooo...",
+          "...oooo...",
+          "oooooooooo",
+          ".oooyyooo.",
+          "..ooyyoo..",
+          "..oooooo..",
+          ".ooo..ooo.",
+          "oo......oo",
+          "tttttttttt"
+        ],
+        "d": 1
+      },
+      {
+        "id": "sea-v1-8",
+        "size": "10×10",
+        "name": "Ракушка",
+        "bg": "#F7EBD2",
+        "rows": [
+          "...pppp...",
+          ".pppppppp.",
+          "pp.pwwp.pp",
+          "p..p..p..p",
+          "pp.p..p.pp",
+          ".ppwwwwpp.",
+          ".pp.pp.pp.",
+          "..pppppp..",
+          "...pppp...",
+          "..pppppp.."
+        ],
+        "d": 2
+      },
+      {
+        "id": "sea-v1-9",
+        "size": "10×10",
+        "name": "Краб",
+        "bg": "#F6E9CE",
+        "rows": [
+          "rr......rr",
+          "r.r....r.r",
+          "rrr.dd.rrr",
+          ".rrrrrrrr.",
+          "..rrrrrr..",
+          "rrrrrrrrrr",
+          "r.rrrrrr.r",
+          "r..rrrr..r",
+          ".r.r..r.r.",
+          ".r.r..r.r."
+        ],
+        "d": 2
+      }
+    ]
+  };
+
+  var PANELS = [
+    {
+      id: "garden",
+      title: "Уютный сад",
+      art: "data:image/svg+xml," + encodeURIComponent(GARDEN_SVG),
+      puzzles: PANELS_PUZZLES.garden
+    },
+    {
+      id: "kitchen",
+      title: "Уютная кухня",
+      art: "data:image/svg+xml," + encodeURIComponent(KITCHEN_SVG),
+      puzzles: PANELS_PUZZLES.kitchen
+    },
+    {
+      id: "sea",
+      title: "Морской берег",
+      art: "data:image/svg+xml," + encodeURIComponent(SEA_SVG),
+      puzzles: PANELS_PUZZLES.sea
+    }
+  ];
+
+  global.MOZAIKA_DATA = {
+    COLORS: COLORS,
+    PANELS: PANELS,
+    PANEL_TITLE: PANELS[0].title,
+    PANEL_ART: PANELS[0].art,
+    PUZZLES: PANELS[0].puzzles
+  };
+})(window);
