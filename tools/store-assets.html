@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Генератор графики для Яндекс Игр — Мозаика</title>
+<style>
+  body {
+    margin: 0;
+    padding: 20px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #E3E8EC;
+    color: #17232D;
+  }
+  h1 { margin: 0 0 8px; font-size: 1.4rem; }
+  p { margin: 0 0 18px; color: #586773; }
+  .wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    align-items: flex-start;
+  }
+  .card {
+    background: #F7F9FA;
+    border: 1px solid #B9C3CC;
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 6px 18px rgba(20, 35, 50, .08);
+  }
+  .card h2 { margin: 0 0 10px; font-size: 1.05rem; }
+  canvas {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+    border: 1px solid #C3CCD4;
+    background: #fff;
+  }
+  button {
+    margin-top: 12px;
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 10px;
+    background: #1E4F8F;
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button:hover { background: #17406F; }
+</style>
+</head>
+<body>
+
+<h1>Графика для Консоли Яндекс Игр</h1>
+<p>Отрисовано напрямую из всех подключённых панно в точных размерах для модерации.</p>
+
+<div class="wrap">
+  <div class="card">
+    <h2>Иконка 512×512 (без текста)</h2>
+    <canvas id="iconCv" width="512" height="512" style="width:256px"></canvas>
+    <button type="button" id="dlIcon">Скачать icon-512x512.png</button>
+  </div>
+
+  <div class="card">
+    <h2>Обложка 800×470</h2>
+    <canvas id="coverCv" width="800" height="470" style="width:400px"></canvas>
+    <button type="button" id="dlCover">Скачать cover-800x470.png</button>
+  </div>
+</div>
+
+<script src="../levels/panels.js"></script>
+<script src="../levels/panel-kitchen.js"></script>
+<script src="../levels/panel-sea.js"></script>
+<script src="../levels/panel-winter.js"></script>
+<script src="../levels/panel-autumn.js"></script>
+<script src="../levels/panel-cozy.js"></script>
+<script src="../levels/panel-farm.js"></script>
+<script src="../levels/panel-city.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var panels = window.MOZAIKA_DATA && window.MOZAIKA_DATA.PANELS;
+  if (!panels || !panels.length) return;
+
+  var totalLevels = panels.reduce(function (sum, p) { return sum + p.puzzles.length; }, 0);
+  var totalPanels = panels.length;
+
+  function byId(id, fallbackIdx) {
+    for (var i = 0; i < panels.length; i++) if (panels[i].id === id) return panels[i];
+    return panels[Math.min(fallbackIdx, panels.length - 1)];
+  }
+
+  function loadImg(src) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      img.onload = function () { resolve(img); };
+      img.onerror = reject;
+      img.src = src;
+    });
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function drawIcon(gardenImg) {
+    var cv = document.getElementById("iconCv");
+    var ctx = cv.getContext("2d");
+    var S = 512;
+
+    ctx.drawImage(gardenImg, 0, 0, S, S);
+
+    var cell = 54;
+    var gx = S - cell * 3 - 26;
+    var gy = S - cell * 3 - 26;
+    var gw = cell * 3;
+
+    ctx.save();
+    ctx.shadowColor = "rgba(18, 30, 42, 0.35)";
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 6;
+    roundRect(ctx, gx - 10, gy - 10, gw + 20, gw + 20, 18);
+    ctx.fillStyle = "#F7F9FA";
+    ctx.fill();
+    ctx.restore();
+
+    var pat = [
+      [1, 1, 2],
+      [1, 2, 1],
+      [2, 1, 1]
+    ];
+    for (var r = 0; r < 3; r++) {
+      for (var c = 0; c < 3; c++) {
+        var x = gx + c * cell;
+        var y = gy + r * cell;
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(x, y, cell, cell);
+        ctx.strokeStyle = "#C3CCD4";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x, y, cell, cell);
+
+        if (pat[r][c] === 1) {
+          roundRect(ctx, x + 5, y + 5, cell - 10, cell - 10, 8);
+          ctx.fillStyle = "#1E4F8F";
+          ctx.fill();
+          ctx.fillStyle = "rgba(255,255,255,0.22)";
+          ctx.fillRect(x + 8, y + 7, cell - 16, 4);
+        } else {
+          ctx.strokeStyle = "#8693A0";
+          ctx.lineWidth = 4;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(x + 15, y + 15);
+          ctx.lineTo(x + cell - 15, y + cell - 15);
+          ctx.moveTo(x + cell - 15, y + 15);
+          ctx.lineTo(x + 15, y + cell - 15);
+          ctx.stroke();
+        }
+      }
+    }
+
+    ctx.strokeStyle = "#E2A21B";
+    ctx.lineWidth = 5;
+    roundRect(ctx, gx - 10, gy - 10, gw + 20, gw + 20, 18);
+    ctx.stroke();
+  }
+
+  function drawCover(imgs) {
+    var cv = document.getElementById("coverCv");
+    var ctx = cv.getContext("2d");
+    var W = 800, H = 470;
+
+    var bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, "#F7F3E9");
+    bg.addColorStop(1, "#DCE9F2");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.strokeStyle = "rgba(30, 79, 143, 0.08)";
+    ctx.lineWidth = 1.5;
+    for (var x = 0; x < 420; x += 32) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+    }
+    for (var y = 0; y < H; y += 32) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(420, y); ctx.stroke();
+    }
+
+    function drawFrame(img, cx, cy, size, angle) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(angle);
+      ctx.shadowColor = "rgba(23, 35, 45, 0.25)";
+      ctx.shadowBlur = 22;
+      ctx.shadowOffsetY = 8;
+      roundRect(ctx, -size / 2 - 10, -size / 2 - 10, size + 20, size + 20, 16);
+      ctx.fillStyle = "#FAF6EB";
+      ctx.fill();
+      ctx.shadowColor = "transparent";
+      ctx.drawImage(img, -size / 2, -size / 2, size, size);
+      ctx.strokeStyle = "rgba(42, 35, 28, 0.18)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(-size / 2, -size / 2, size, size);
+      ctx.restore();
+    }
+
+    drawFrame(imgs[1], 525, 200, 215, -0.14); // Зимний вечер (контраст)
+    drawFrame(imgs[2], 655, 265, 215, 0.12);  // Старинный город
+    drawFrame(imgs[0], 585, 238, 250, -0.02); // Уютный сад (главная)
+
+    var mx = 48, my = 86, mc = 28;
+    var miniPat = [1, 1, 0, 1, 1];
+    for (var i = 0; i < 5; i++) {
+      roundRect(ctx, mx + i * (mc + 6), my, mc, mc, 6);
+      ctx.fillStyle = miniPat[i] ? "#1E4F8F" : "#FFFFFF";
+      ctx.fill();
+      ctx.strokeStyle = miniPat[i] ? "#17406F" : "#B9C3CC";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      if (!miniPat[i]) {
+        ctx.strokeStyle = "#8693A0";
+        ctx.beginPath();
+        ctx.moveTo(mx + i * (mc + 6) + 8, my + 8);
+        ctx.lineTo(mx + i * (mc + 6) + mc - 8, my + mc - 8);
+        ctx.moveTo(mx + i * (mc + 6) + mc - 8, my + 8);
+        ctx.lineTo(mx + i * (mc + 6) + 8, my + mc - 8);
+        ctx.stroke();
+      }
+    }
+
+    ctx.fillStyle = "#17232D";
+    ctx.font = '800 60px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+    ctx.fillText("МОЗАИКА", 46, 188);
+
+    ctx.fillStyle = "#1E4F8F";
+    ctx.font = '700 28px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+    ctx.fillText("Японские кроссворды", 48, 232);
+
+    roundRect(ctx, 48, 268, 310, 48, 12);
+    ctx.fillStyle = "#E2A21B";
+    ctx.fill();
+    ctx.fillStyle = "#3A2A00";
+    ctx.font = '700 20px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+    ctx.fillText("Крупные цифры · Без таймера", 64, 299);
+
+    ctx.fillStyle = "#586773";
+    ctx.font = '600 18px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+    ctx.fillText(totalLevels + " уровня · " + totalPanels + " цветных картин", 48, 356);
+  }
+
+  function download(cvId, filename) {
+    var cv = document.getElementById(cvId);
+    var a = document.createElement("a");
+    a.href = cv.toDataURL("image/png");
+    a.download = filename;
+    a.click();
+  }
+
+  Promise.all([
+    loadImg(byId("garden", 0).art),
+    loadImg(byId("winter", 1).art),
+    loadImg(byId("city", 2).art)
+  ]).then(function (imgs) {
+    drawIcon(imgs[0]);
+    drawCover(imgs);
+    document.getElementById("dlIcon").addEventListener("click", function () {
+      download("iconCv", "icon-512x512.png");
+    });
+    document.getElementById("dlCover").addEventListener("click", function () {
+      download("coverCv", "cover-800x470.png");
+    });
+  });
+})();
+</script>
+</body>
+</html>
